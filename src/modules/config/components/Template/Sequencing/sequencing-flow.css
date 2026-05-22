@@ -1,0 +1,72 @@
+/* ─── Custom cursor ─────────────────────────────────────────────────────────── */
+.sequencing-flow .react-flow__pane,
+.sequencing-flow .react-flow__pane:active,
+.sequencing-flow .react-flow__node,
+.sequencing-flow .react-flow__node:active,
+.sequencing-flow .react-flow__handle,
+.sequencing-flow .react-flow__edge,
+.sequencing-flow .react-flow__renderer,
+.sequencing-flow .react-flow__container,
+.sequencing-flow .react-flow__viewport {
+    cursor:
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path d="M5 3l14 9-7 2-4 7z" fill="%23000" stroke="%23fff" stroke-width="1"/></svg>')
+            5 3,
+        default;
+}
+
+/* ─── Edge animated dash ────────────────────────────────────────────────────── */
+.sequencing-flow .react-flow__edge-path-animated {
+    stroke-dasharray: 8 4;
+    animation: sequencing-dash 0.6s linear infinite;
+}
+
+@keyframes sequencing-dash {
+    to {
+        stroke-dashoffset: -12;
+    }
+}
+
+/* ─── Edge hover glow ───────────────────────────────────────────────────────── */
+.sequencing-flow .react-flow__edge:hover .react-flow__edge-path {
+    filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.35));
+}
+
+/* ─── Controls panel ────────────────────────────────────────────────────────── */
+.sequencing-flow .react-flow__controls {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.sequencing-flow .react-flow__controls-button {
+    width: 32px;
+    height: 32px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.sequencing-flow .react-flow__controls-button:last-child {
+    border-bottom: none;
+}
+
+.sequencing-flow .react-flow__controls-button:hover {
+    background-color: #eff6ff;
+}
+
+.sequencing-flow .react-flow__controls-button svg {
+    fill: #475569;
+}
+
+/* ─── Selection box ─────────────────────────────────────────────────────────── */
+.sequencing-flow .react-flow__selection {
+    background: rgba(59, 130, 246, 0.06);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 8px;
+}
+
+/* ─── Connection line (while dragging) ──────────────────────────────────────── */
+.sequencing-flow .react-flow__connection-path {
+    stroke: #3b82f6;
+    stroke-width: 2;
+    stroke-dasharray: 6 3;
+}

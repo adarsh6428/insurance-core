@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+# Add Node.js to PATH for Windows GUI clients (GitHub Desktop, VS Code, etc.)
+# Use quotes around the path to handle spaces in "Program Files"
+export PATH="/c/Program Files/nodejs:$PATH"
+
+# Increase Node.js heap size to prevent out-of-memory during build
+export NODE_OPTIONS="--max-old-space-size=8192"
+
+# Use npm.cmd on Windows to avoid shell script path resolution issues
+# with spaces in "C:/Program Files/nodejs/npm"
+npm.cmd run build

@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Environment files - NEVER commit secrets
+.env
+.env.local
+.env.*.local
+
+# NPM authentication - NEVER commit tokens
+.npmrc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Playwright & E2E tests (local only)
+e2e/
+e2e/screenshots/
+e2e/test-results/
+
+# Browser screenshots (local only)
+.screenshots/
+
+# Local scripts
+scripts/
+
+# Turbo
+.turbo/
+.claude/settings.local.json
+
+# Seed data scripts - DO NOT COMMIT
+../scripts/seedKiwiData.js
+../scripts/seedDataBrowser.js
+../scripts/seedReinsuranceData.ts
+../scripts/insertData.bat
+../scripts/insertAllData.sh
+../scripts/insertPartners.sh
+../scripts/INSERT_DATA_CONSOLE.js
+../scripts/README_SEED_DATA.md
+
+# Claude worktrees
+.claude/worktrees/
+
+# SSH keys
+*.pem
+*.ppk
+server_key.pem

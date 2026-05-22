@@ -1,0 +1,382 @@
+import { QueryClient } from "@tanstack/react-query";
+import { toast } from "@/utils/toast";
+import type { ApiError } from "@/types";
+
+/**
+ * Check if an error is retryable (network error or 5xx server error)
+ * Don't retry 4xx client errors as they indicate invalid requests
+ */
+function shouldRetry(failureCount: number, error: Error): boolean {
+  const maxRetries = 3;
+  if (failureCount >= maxRetries) return false;
+
+  const apiError = error as ApiError;
+  const status = apiError.response?.status;
+
+  // Don't retry client errors (4xx) - the request is invalid
+  if (status && status >= 400 && status < 500) return false;
+
+  // Retry network errors and server errors (5xx)
+  return true;
+}
+
+// Create a client with optimized defaults
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Data is considered fresh for 5 minutes
+      staleTime: 5 * 60 * 1000,
+
+      // Cache data for 10 minutes
+      gcTime: 10 * 60 * 1000,
+
+      // Retry failed requests (only network/server errors, not 4xx)
+      retry: shouldRetry,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+
+      // Refetch on window focus for fresh data
+      refetchOnWindowFocus: true,
+
+      // Refetch on reconnect
+      refetchOnReconnect: true,
+
+      // Don't refetch on mount if data is fresh
+      refetchOnMount: false,
+    },
+    mutations: {
+      // Retry mutations only on network/server errors
+      retry: (failureCount, error) => shouldRetry(failureCount, error as Error),
+
+      // Global error handler for mutations
+      // Note: Most API errors are already handled by validateAPIResponse which shows toasts
+      // This handler catches errors from axios interceptor (network errors, 4xx/5xx responses)
+      onError: (error: Error) => {
+        const apiError = error as ApiError;
+        const data = apiError.response?.data;
+
+        // Skip if no response data - toast was likely already shown by validateAPIResponse
+        if (!data) {
+          // Only show generic message if error doesn't already contain useful info
+          if (apiError.message && !apiError.message.includes('API returned')) {
+            toast.error(apiError.message);
+          }
+          return;
+        }
+
+        // Handle wrapped response: {statusCode, statusMsg, message: [{key, value, type}]}
+        if (typeof data === 'object' && Array.isArray(data.message) && data.message.length > 0) {
+          toast.fromApiResponses(data.message as Array<{ key?: string; value?: string; type?: string | null }>);
+        }
+        // Handle array of API response messages: [{key, value, type}]
+        else if (Array.isArray(data) && data.length > 0) {
+          toast.fromApiResponses(data as Array<{ key?: string; value?: string; type?: string | null }>);
+        }
+        // Handle single API response message: {key, value, type}
+        else if (typeof data === 'object' && 'value' in data) {
+          toast.fromApiResponse(data as { key?: string; value?: string; type?: string | null });
+        }
+        // Handle standard error format
+        else {
+          const errorMessage =
+            data?.statusMsg ||
+            (typeof data?.message === 'string' ? data.message : null) ||
+            apiError.message ||
+            "An error occurred";
+          toast.error(errorMessage);
+        }
+      },
+    },
+  },
+});
+
+// Query keys factory for type-safe and organized query keys
+export const queryKeys = {
+  // Auth
+  auth: {
+    all: ["auth"] as const,
+    user: () => [...queryKeys.auth.all, "user"] as const,
+  },
+
+  // Terms & Conditions
+  termsAndConditions: {
+    all: ["termsAndConditions"] as const,
+    list: (params: {
+      companycode: string;
+      rolecode: string;
+      lob?: string;
+      sublob?: string;
+      productid?: number;
+    }) => [...queryKeys.termsAndConditions.all, "list", params] as const,
+    additional: (params: {
+      companycode: string;
+      quotationid: string;
+      filterparam: { rolecode: string };
+      userid: string;
+    }) => [...queryKeys.termsAndConditions.all, "additional", params] as const,
+  },
+
+  // Product Config
+  productConfig: {
+    all: ["productConfig"] as const,
+    detail: (productId: number, lob: string, sublob: string) =>
+      [
+        ...queryKeys.productConfig.all,
+        "detail",
+        productId,
+        lob,
+        sublob,
+      ] as const,
+  },
+
+  // Applications
+  applications: {
+    all: ["applications"] as const,
+    lists: () => [...queryKeys.applications.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.applications.all, "list", filters] as const,
+    details: () => [...queryKeys.applications.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.applications.all, "detail", id] as const,
+  },
+
+  // LOBs
+  lobs: {
+    all: ["lobs"] as const,
+    list: (isfilterbybaseinput: boolean) =>
+      [...queryKeys.lobs.all, "list", isfilterbybaseinput] as const,
+  },
+
+  // Products
+  products: {
+    all: ["products"] as const,
+    list: (lobCode?: string) =>
+      [...queryKeys.products.all, "list", lobCode] as const,
+  },
+
+  // STP Rules
+  stpRules: {
+    all: ["stpRules"] as const,
+    list: (params: { quotationid: string }) =>
+      [...queryKeys.stpRules.all, "list", params] as const,
+  },
+
+  // Comments
+  comments: {
+    all: ["comments"] as const,
+    byReference: (referenceId: string) =>
+      [...queryKeys.comments.all, referenceId] as const,
+  },
+
+  // Documents
+  documents: {
+    all: ["documents"] as const,
+    byReference: (referenceId: string) =>
+      [...queryKeys.documents.all, referenceId] as const,
+  },
+
+  // Document Master (document configuration from API)
+  docMaster: {
+    all: ["docMaster"] as const,
+    config: (params: { productid: string; lob: string; sublob: string; journeyapplicable?: string[] }) =>
+      [...queryKeys.docMaster.all, "config", params] as const,
+  },
+  // Quotations
+  quotations: {
+    all: ["quotations"] as const,
+    list: () => [...queryKeys.quotations.all, "list"] as const,
+    detail: (quotationId: string) =>
+      [...queryKeys.quotations.all, "detail", quotationId] as const,
+  },
+
+  // ===== Financial Instruments =====
+
+  // Receipts
+  receipts: {
+    all: ["receipts"] as const,
+    lists: () => [...queryKeys.receipts.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.receipts.all, "list", filters] as const,
+    details: () => [...queryKeys.receipts.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.receipts.all, "detail", id] as const,
+  },
+
+  // Cash Deposits
+  cashDeposits: {
+    all: ["cashDeposits"] as const,
+    lists: () => [...queryKeys.cashDeposits.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.cashDeposits.all, "list", filters] as const,
+    details: () => [...queryKeys.cashDeposits.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.cashDeposits.all, "detail", id] as const,
+  },
+
+  // Bank Guarantees
+  bankGuarantees: {
+    all: ["bankGuarantees"] as const,
+    lists: () => [...queryKeys.bankGuarantees.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.bankGuarantees.all, "list", filters] as const,
+    details: () => [...queryKeys.bankGuarantees.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.bankGuarantees.all, "detail", id] as const,
+  },
+
+  // Credit Lines
+  creditLines: {
+    all: ["creditLines"] as const,
+    lists: () => [...queryKeys.creditLines.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.creditLines.all, "list", filters] as const,
+    details: () => [...queryKeys.creditLines.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.creditLines.all, "detail", id] as const,
+  },
+
+  // Payment Batches
+  paymentBatches: {
+    all: ["paymentBatches"] as const,
+    lists: () => [...queryKeys.paymentBatches.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.paymentBatches.all, "list", filters] as const,
+    details: () => [...queryKeys.paymentBatches.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.paymentBatches.all, "detail", id] as const,
+  },
+
+  // Customers
+  customers: {
+    all: ["customers"] as const,
+    lists: () => [...queryKeys.customers.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.customers.all, "list", filters] as const,
+    details: () => [...queryKeys.customers.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.customers.all, "detail", id] as const,
+    search: (query: string) =>
+      [...queryKeys.customers.all, "search", query] as const,
+  },
+
+  // Workspace (UW, Ops, etc.)
+  workspace: {
+    all: ["workspace"] as const,
+    list: (tab: string, filters: Record<string, unknown>) =>
+      [...queryKeys.workspace.all, "list", tab, filters] as const,
+  },
+
+  // Service Requests
+  serviceRequests: {
+    all: ["serviceRequests"] as const,
+    pool: (filters: Record<string, unknown>) =>
+      [...queryKeys.serviceRequests.all, "pool", filters] as const,
+    myQueue: (userId: string, filters: Record<string, unknown>) =>
+      [...queryKeys.serviceRequests.all, "myQueue", userId, filters] as const,
+    lists: () => [...queryKeys.serviceRequests.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.serviceRequests.all, "list", filters] as const,
+    details: () => [...queryKeys.serviceRequests.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.serviceRequests.all, "detail", id] as const,
+  },
+
+  // Payouts
+  payouts: {
+    all: ["payouts"] as const,
+    pool: (filters: Record<string, unknown>) =>
+      [...queryKeys.payouts.all, "pool", filters] as const,
+    myQueue: (userId: string, filters: Record<string, unknown>) =>
+      [...queryKeys.payouts.all, "myQueue", userId, filters] as const,
+    lists: () => [...queryKeys.payouts.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.payouts.all, "list", filters] as const,
+    details: () => [...queryKeys.payouts.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.payouts.all, "detail", id] as const,
+  },
+
+  // Stamp Duty
+  stampDuty: {
+    all: ["stampDuty"] as const,
+    lists: () => [...queryKeys.stampDuty.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.stampDuty.all, "list", filters] as const,
+    details: () => [...queryKeys.stampDuty.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.stampDuty.all, "detail", id] as const,
+  },
+
+  // Claims
+  claims: {
+    all: ["claims"] as const,
+    pool: (filters: Record<string, unknown>) =>
+      [...queryKeys.claims.all, "pool", filters] as const,
+    myQueue: (userId: string, filters: Record<string, unknown>) =>
+      [...queryKeys.claims.all, "myQueue", userId, filters] as const,
+    lists: () => [...queryKeys.claims.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.claims.all, "list", filters] as const,
+    details: () => [...queryKeys.claims.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.claims.all, "detail", id] as const,
+    surveys: (claimId: string) =>
+      [...queryKeys.claims.all, "surveys", claimId] as const,
+    reserves: (claimId: string) =>
+      [...queryKeys.claims.all, "reserves", claimId] as const,
+    settlements: (claimId: string) =>
+      [...queryKeys.claims.all, "settlements", claimId] as const,
+    notes: (claimId: string) =>
+      [...queryKeys.claims.all, "notes", claimId] as const,
+    approvals: (claimId: string) =>
+      [...queryKeys.claims.all, "approvals", claimId] as const,
+  },
+
+  // Policies
+  policies: {
+    all: ["policies"] as const,
+    lists: () => [...queryKeys.policies.all, "list"] as const,
+    list: (filters: Record<string, unknown>) =>
+      [...queryKeys.policies.all, "list", filters] as const,
+    details: () => [...queryKeys.policies.all, "detail"] as const,
+    detail: (id: string) =>
+      [...queryKeys.policies.all, "detail", id] as const,
+    documents: (policyId: string) =>
+      [...queryKeys.policies.all, "documents", policyId] as const,
+    endorsements: (policyId: string) =>
+      [...queryKeys.policies.all, "endorsements", policyId] as const,
+    claims: (policyId: string) =>
+      [...queryKeys.policies.all, "claims", policyId] as const,
+    premiumSchedule: (policyId: string) =>
+      [...queryKeys.policies.all, "premiumSchedule", policyId] as const,
+  },
+} as const;
+
+// ===== Cache Time Constants =====
+// Centralized cache timing for consistent behavior across the app
+export const CACHE_TIMES = {
+  /** Static config data - rarely changes (Products, LOBs) */
+  STATIC: {
+    staleTime: 30 * 60 * 1000, // 30 minutes
+    gcTime: 60 * 60 * 1000, // 1 hour
+  },
+  /** Standard listing data - moderate change frequency */
+  STANDARD: {
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 15 * 60 * 1000, // 15 minutes
+  },
+  /** Financial data - needs freshness but can tolerate short cache */
+  FINANCIAL: {
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+  },
+  /** Workspace data - must be fresh for assignments */
+  REALTIME: {
+    staleTime: 30 * 1000, // 30 seconds
+    gcTime: 5 * 60 * 1000, // 5 minutes
+  },
+  /** Detail views - can be cached longer */
+  DETAIL: {
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes
+  },
+} as const;

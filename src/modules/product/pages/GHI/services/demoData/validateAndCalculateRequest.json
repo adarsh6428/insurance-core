@@ -1,0 +1,12 @@
+{
+    "companycode": "KIWI",
+    "userid": "SALES001",
+    "quotationgroupid": "QG000000001608",
+    "quotationid": "Q000000008651",
+    "productid": 35002,
+    "calcstep": "NBQUOTE",
+    "transactioncode": "ISSU",
+    "lob": "GHI",
+    "sublob": "GMC",
+    "appcode": "INSURANCEAPP"
+}

@@ -1,0 +1,1 @@
+export { ProductRiGroupMapping } from './ProductRiGroupMapping'

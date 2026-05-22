@@ -1,0 +1,412 @@
+/* ==============================================
+   LOADER STYLES
+   Premium Insurance Application Design System
+
+   Multiple loader options for user preference:
+   1. Spinner - Clean rotating ring (default)
+   2. Pulse - Smooth pulsing circle
+   3. Dots - Three bouncing dots
+   4. Bars - Equalizer-style animated bars
+   5. Ring - Double ring spinner
+   6. Orbit - Orbiting circles
+
+   Features:
+   - Theme-aware (uses CSS variables)
+   - Size variants (sm, md, lg)
+   - Respects prefers-reduced-motion
+   ============================================== */
+
+/* Base loader container */
+.loader-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==============================================
+   Option 1: SPINNER (Default)
+   Clean rotating ring - most common, professional
+   ============================================== */
+.loader-spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid
+        color-mix(in srgb, var(--brand-primary-200) 40%, transparent);
+    border-top-color: var(--brand-primary-500);
+    border-radius: 50%;
+    animation: loader-spin 0.8s linear infinite;
+}
+
+.loader-spinner.loader-sm {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-width: 2px;
+}
+
+.loader-spinner.loader-lg {
+    width: 3rem;
+    height: 3rem;
+    border-width: 4px;
+}
+
+@keyframes loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==============================================
+   Option 2: PULSE
+   Smooth pulsing circle - calming, modern
+   ============================================== */
+.loader-pulse {
+    width: 2rem;
+    height: 2rem;
+    background: var(--brand-primary-500);
+    border-radius: 50%;
+    animation: loader-pulse-anim 1.2s ease-in-out infinite;
+}
+
+.loader-pulse.loader-sm {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.loader-pulse.loader-lg {
+    width: 3rem;
+    height: 3rem;
+}
+
+@keyframes loader-pulse-anim {
+    0%,
+    100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    50% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ==============================================
+   Option 3: DOTS
+   Three bouncing dots - playful, friendly
+   ============================================== */
+.loader-dots {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+}
+
+.loader-dots span {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--brand-primary-500);
+    border-radius: 50%;
+    animation: loader-dots-bounce 1.4s ease-in-out infinite;
+}
+
+.loader-dots span:nth-child(1) {
+    animation-delay: 0s;
+}
+.loader-dots span:nth-child(2) {
+    animation-delay: 0.16s;
+}
+.loader-dots span:nth-child(3) {
+    animation-delay: 0.32s;
+}
+
+.loader-dots.loader-sm span {
+    width: 0.375rem;
+    height: 0.375rem;
+}
+
+.loader-dots.loader-sm {
+    gap: 0.25rem;
+}
+
+.loader-dots.loader-lg span {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.loader-dots.loader-lg {
+    gap: 0.5rem;
+}
+
+@keyframes loader-dots-bounce {
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.6;
+    }
+    40% {
+        transform: translateY(-0.5rem);
+        opacity: 1;
+    }
+}
+
+/* ==============================================
+   Option 4: BARS
+   Equalizer-style animated bars - dynamic, techy
+   ============================================== */
+.loader-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 2rem;
+}
+
+.loader-bars span {
+    width: 0.25rem;
+    background: var(--brand-primary-500);
+    border-radius: 2px;
+    animation: loader-bars-scale 1.2s ease-in-out infinite;
+}
+
+.loader-bars span:nth-child(1) {
+    animation-delay: 0s;
+    height: 60%;
+}
+.loader-bars span:nth-child(2) {
+    animation-delay: 0.1s;
+    height: 100%;
+}
+.loader-bars span:nth-child(3) {
+    animation-delay: 0.2s;
+    height: 80%;
+}
+.loader-bars span:nth-child(4) {
+    animation-delay: 0.3s;
+    height: 100%;
+}
+.loader-bars span:nth-child(5) {
+    animation-delay: 0.4s;
+    height: 60%;
+}
+
+.loader-bars.loader-sm {
+    height: 1.25rem;
+    gap: 0.125rem;
+}
+
+.loader-bars.loader-sm span {
+    width: 0.1875rem;
+}
+
+.loader-bars.loader-lg {
+    height: 3rem;
+    gap: 0.375rem;
+}
+
+.loader-bars.loader-lg span {
+    width: 0.375rem;
+}
+
+@keyframes loader-bars-scale {
+    0%,
+    100% {
+        transform: scaleY(0.5);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+/* ==============================================
+   Option 5: RING
+   Double ring spinner - elegant, premium
+   ============================================== */
+.loader-ring {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+}
+
+.loader-ring::before,
+.loader-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-radius: 50%;
+}
+
+.loader-ring::before {
+    border-top-color: var(--brand-primary-500);
+    animation: loader-spin 1s linear infinite;
+}
+
+.loader-ring::after {
+    border-bottom-color: var(--brand-secondary-500);
+    animation: loader-spin 1s linear infinite reverse;
+    inset: 4px;
+}
+
+.loader-ring.loader-sm {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.loader-ring.loader-sm::before,
+.loader-ring.loader-sm::after {
+    border-width: 2px;
+}
+
+.loader-ring.loader-sm::after {
+    inset: 3px;
+}
+
+.loader-ring.loader-lg {
+    width: 3rem;
+    height: 3rem;
+}
+
+.loader-ring.loader-lg::before,
+.loader-ring.loader-lg::after {
+    border-width: 4px;
+}
+
+.loader-ring.loader-lg::after {
+    inset: 6px;
+}
+
+/* ==============================================
+   Option 6: ORBIT
+   Orbiting circles - dynamic, unique
+   ============================================== */
+.loader-orbit {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+}
+
+.loader-orbit span {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--brand-primary-500);
+    border-radius: 50%;
+    animation: loader-orbit-anim 1.5s linear infinite;
+}
+
+.loader-orbit span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.loader-orbit span:nth-child(2) {
+    animation-delay: 0.5s;
+    background: var(--brand-secondary-500);
+}
+
+.loader-orbit span:nth-child(3) {
+    animation-delay: 1s;
+    background: color-mix(
+        in srgb,
+        var(--brand-primary-400) 70%,
+        var(--brand-secondary-400)
+    );
+}
+
+.loader-orbit.loader-sm {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.loader-orbit.loader-sm span {
+    width: 0.375rem;
+    height: 0.375rem;
+}
+
+.loader-orbit.loader-lg {
+    width: 3rem;
+    height: 3rem;
+}
+
+.loader-orbit.loader-lg span {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+@keyframes loader-orbit-anim {
+    0% {
+        top: 50%;
+        left: 0;
+        transform: translate(0, -50%);
+    }
+    25% {
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, 0);
+    }
+    50% {
+        top: 50%;
+        left: 100%;
+        transform: translate(-100%, -50%);
+    }
+    75% {
+        top: 100%;
+        left: 50%;
+        transform: translate(-50%, -100%);
+    }
+    100% {
+        top: 50%;
+        left: 0;
+        transform: translate(0, -50%);
+    }
+}
+
+/* ==============================================
+   ACCESSIBILITY
+   Reduced motion support for all loaders
+   ============================================== */
+@media (prefers-reduced-motion: reduce) {
+    .loader-spinner,
+    .loader-pulse,
+    .loader-dots span,
+    .loader-bars span,
+    .loader-ring::before,
+    .loader-ring::after,
+    .loader-orbit span {
+        animation: none;
+    }
+
+    .loader-spinner {
+        border-top-color: var(--brand-primary-500);
+        opacity: 0.8;
+    }
+
+    .loader-pulse {
+        opacity: 0.7;
+    }
+
+    .loader-dots span {
+        opacity: 0.7;
+    }
+
+    .loader-bars span {
+        transform: scaleY(0.7);
+        opacity: 0.7;
+    }
+
+    .loader-ring::before {
+        border-color: var(--brand-primary-500);
+        border-width: 3px;
+    }
+
+    .loader-ring::after {
+        border-color: var(--brand-secondary-500);
+    }
+
+    .loader-orbit span {
+        position: static;
+        display: inline-block;
+        margin: 0 2px;
+        transform: none;
+        opacity: 0.7;
+    }
+}

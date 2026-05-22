@@ -1,0 +1,295 @@
+/* ==============================================
+   UI PREFERENCES - CSS Rules for User Preferences
+   Applied via classes and CSS variables on :root
+   ============================================== */
+
+/* ==============================================
+   FONT SIZE
+   Applied via --ui-font-size-base CSS variable
+   ============================================== */
+
+body {
+  font-size: var(--ui-font-size-base, 16px);
+}
+
+/* ==============================================
+   TABLE DENSITY
+   Applied via CSS variables + classes on :root
+   ============================================== */
+
+/* Default values (normal density) */
+:root {
+  --ui-table-cell-padding: 0.75rem 1rem;
+  --ui-table-cell-padding-y: 0.75rem;
+  --ui-table-row-height: 2.5rem;
+  --ui-transition-duration: 200ms;
+  --ui-animation-duration: 300ms;
+  --ui-click-target-min: 40px;
+}
+
+/* Compact density */
+:root.table-density-compact {
+  --ui-table-cell-padding: 0.375rem 0.5rem;
+  --ui-table-row-height: 2rem;
+}
+
+/* Normal density - explicitly set for clarity */
+:root.table-density-normal {
+  --ui-table-cell-padding: 0.75rem 1rem;
+  --ui-table-row-height: 2.5rem;
+}
+
+/* Comfortable density */
+:root.table-density-comfortable {
+  --ui-table-cell-padding: 1rem 1.25rem;
+  --ui-table-row-height: 3rem;
+}
+
+/* Table cell utility class - vertical padding from preference, horizontal from Tailwind */
+.table-cell-preference {
+  padding-top: calc(var(--ui-table-cell-padding-y, 0.75rem));
+  padding-bottom: calc(var(--ui-table-cell-padding-y, 0.75rem));
+  min-height: var(--ui-table-row-height);
+}
+
+/* ==============================================
+   CARD STYLES
+   Applied via card-preference class + root class
+   ============================================== */
+
+/* Base card-preference - receives styling from root class */
+.card-preference {
+  transition: all var(--ui-transition-duration, 200ms) ease-out;
+}
+
+/* Elevated style (default) */
+:root.card-style-elevated .card-preference {
+  background-color: white;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06),
+              0 10px 15px -3px rgba(15, 23, 42, 0.08),
+              0 20px 25px -5px rgba(15, 23, 42, 0.04);
+}
+
+.dark:root.card-style-elevated .card-preference,
+:root.card-style-elevated.dark .card-preference {
+  background-color: rgb(30, 41, 59);
+  border-color: rgba(51, 65, 85, 0.6);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2),
+              0 10px 15px -3px rgba(0, 0, 0, 0.25);
+}
+
+/* Flat style */
+:root.card-style-flat .card-preference {
+  background-color: white;
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  box-shadow: none;
+}
+
+.dark:root.card-style-flat .card-preference,
+:root.card-style-flat.dark .card-preference {
+  background-color: rgb(30, 41, 59);
+  border-color: rgba(51, 65, 85, 0.5);
+  box-shadow: none;
+}
+
+/* Bordered style */
+:root.card-style-bordered .card-preference {
+  background-color: white;
+  border: 2px solid rgb(226, 232, 240);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark:root.card-style-bordered .card-preference,
+:root.card-style-bordered.dark .card-preference {
+  background-color: rgb(30, 41, 59);
+  border-color: rgb(71, 85, 105);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Glass style */
+:root.card-style-glass .card-preference {
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+}
+
+.dark:root.card-style-glass .card-preference,
+:root.card-style-glass.dark .card-preference {
+  background-color: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(148, 163, 184, 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ==============================================
+   ANIMATION CONTROL
+   Applied via classes on :root
+   ============================================== */
+
+/* Full animations (default) - no overrides needed */
+
+/*
+ * Animation Control Strategy:
+ * - Elements with [data-animate="preserve"] and their descendants keep animations
+ * - This allows any component to opt-out of animation preferences
+ * - Loaders, spinners, and other functional indicators use this
+ */
+
+/* Reduced animations */
+:root.animation-reduced *,
+:root.animation-reduced *::before,
+:root.animation-reduced *::after {
+  animation-duration: 150ms !important;
+  transition-duration: 100ms !important;
+}
+
+/* No animations */
+:root.animation-none *,
+:root.animation-none *::before,
+:root.animation-none *::after {
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Reduce motion (accessibility) */
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
+/*
+ * Preserve animations for functional UI indicators.
+ * Elements with [data-animate="preserve"] and ALL their descendants
+ * keep their original animations regardless of user preference.
+ */
+:root.animation-reduced [data-animate="preserve"],
+:root.animation-reduced [data-animate="preserve"] *,
+:root.animation-reduced [data-animate="preserve"]::before,
+:root.animation-reduced [data-animate="preserve"]::after,
+:root.animation-reduced [data-animate="preserve"] *::before,
+:root.animation-reduced [data-animate="preserve"] *::after,
+:root.animation-none [data-animate="preserve"],
+:root.animation-none [data-animate="preserve"] *,
+:root.animation-none [data-animate="preserve"]::before,
+:root.animation-none [data-animate="preserve"]::after,
+:root.animation-none [data-animate="preserve"] *::before,
+:root.animation-none [data-animate="preserve"] *::after,
+:root.reduce-motion [data-animate="preserve"],
+:root.reduce-motion [data-animate="preserve"] *,
+:root.reduce-motion [data-animate="preserve"]::before,
+:root.reduce-motion [data-animate="preserve"]::after,
+:root.reduce-motion [data-animate="preserve"] *::before,
+:root.reduce-motion [data-animate="preserve"] *::after {
+  animation-duration: revert !important;
+  animation-delay: revert !important;
+  transition-duration: revert !important;
+  transition-delay: revert !important;
+}
+
+/* ==============================================
+   HIGH CONTRAST MODE
+   Applied via high-contrast class on :root
+   ============================================== */
+
+:root.high-contrast {
+  /* Increase text contrast */
+  --high-contrast-text: #000000;
+  --high-contrast-text-muted: #1e293b;
+  --high-contrast-border: #334155;
+}
+
+:root.high-contrast.dark {
+  --high-contrast-text: #ffffff;
+  --high-contrast-text-muted: #e2e8f0;
+  --high-contrast-border: #94a3b8;
+}
+
+/* Enhanced borders in high contrast mode */
+:root.high-contrast input,
+:root.high-contrast select,
+:root.high-contrast textarea,
+:root.high-contrast button,
+:root.high-contrast .card-preference,
+:root.high-contrast [class*="border"] {
+  border-width: 2px;
+  border-color: var(--high-contrast-border, #334155);
+}
+
+/* Enhanced text contrast */
+:root.high-contrast body,
+:root.high-contrast p,
+:root.high-contrast span,
+:root.high-contrast label,
+:root.high-contrast div {
+  color: var(--high-contrast-text);
+}
+
+/* Enhanced link underlines */
+:root.high-contrast a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* Enhanced focus rings */
+:root.high-contrast :focus-visible {
+  outline: 3px solid currentColor !important;
+  outline-offset: 2px !important;
+}
+
+/* ==============================================
+   LARGE CLICK TARGETS
+   Applied via large-targets class on :root
+   ============================================== */
+
+:root.large-targets button,
+:root.large-targets a,
+:root.large-targets input,
+:root.large-targets select,
+:root.large-targets textarea,
+:root.large-targets [role="button"],
+:root.large-targets [role="link"],
+:root.large-targets [role="checkbox"],
+:root.large-targets [role="radio"],
+:root.large-targets [role="switch"],
+:root.large-targets [role="tab"],
+:root.large-targets [role="menuitem"] {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Ensure proper padding for larger targets */
+:root.large-targets button:not([class*="p-"]),
+:root.large-targets a:not([class*="p-"]) {
+  padding: 0.75rem 1rem;
+}
+
+/* Larger checkboxes and radios */
+:root.large-targets input[type="checkbox"],
+:root.large-targets input[type="radio"] {
+  width: 24px;
+  height: 24px;
+}
+
+/* ==============================================
+   TRANSITION UTILITIES
+   For components using CSS variables directly
+   ============================================== */
+
+.transition-ui {
+  transition-duration: var(--ui-transition-duration, 200ms);
+}
+
+.animate-ui {
+  animation-duration: var(--ui-animation-duration, 300ms);
+}

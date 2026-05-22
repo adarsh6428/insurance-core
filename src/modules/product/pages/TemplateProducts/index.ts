@@ -1,0 +1,1 @@
+export { TemplateProductsPage } from './TemplateProductsPage'

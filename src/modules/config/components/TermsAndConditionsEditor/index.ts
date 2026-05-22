@@ -1,0 +1,1 @@
+export { TermsAndConditionsEditor } from './TermsAndConditionsEditor'

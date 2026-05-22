@@ -1,0 +1,1 @@
+export { ProposalMappingPage } from './ProposalMappingPage'

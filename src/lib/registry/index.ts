@@ -1,0 +1,16 @@
+export {
+    registry,
+    ComponentProvider,
+    useComponent,
+    useRegisteredComponent,
+    useRegistry,
+    registerDefault,
+    register,
+    getComponent,
+    hasOverride,
+    type BankDetailFormItem,
+    type BankDetailsSectionProps,
+    type BankHeaderSlotProps,
+    type BankFieldsSlotProps,
+    type BankFooterSlotProps,
+} from './ComponentRegistry'

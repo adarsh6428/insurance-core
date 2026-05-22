@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+# Call lint-staged — try workspace root first, then fall back to local node_modules
+TOPLEVEL="$(git rev-parse --show-toplevel)"
+if [ -x "$TOPLEVEL/../node_modules/.bin/lint-staged" ]; then
+  "$TOPLEVEL/../node_modules/.bin/lint-staged"
+elif [ -x "$TOPLEVEL/node_modules/.bin/lint-staged" ]; then
+  "$TOPLEVEL/node_modules/.bin/lint-staged"
+else
+  echo "lint-staged not found" >&2
+  exit 1
+fi

@@ -1,0 +1,252 @@
+{
+    "name": "@nvest-solutions/insurance-core",
+    "version": "1.0.183",
+    "description": "Core components, modules, and utilities for Nvest Insurance Applications",
+    "private": false,
+    "type": "module",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./dist/index.d.ts"
+        },
+        "./App": {
+            "import": "./dist/App.js",
+            "types": "./dist/App.d.ts"
+        },
+        "./lib/overridable": {
+            "import": "./dist/lib/overridable.js",
+            "types": "./dist/lib/overridable.d.ts"
+        },
+        "./i18n": {
+            "import": "./dist/i18n/index.js",
+            "types": "./dist/i18n/index.d.ts"
+        },
+        "./hooks": {
+            "import": "./dist/hooks/index.js",
+            "types": "./dist/hooks/index.d.ts"
+        },
+        "./components/ui": {
+            "import": "./dist/components/ui/index.js",
+            "types": "./dist/components/ui/index.d.ts"
+        },
+        "./components/shared": {
+            "import": "./dist/components/shared/index.js",
+            "types": "./dist/components/shared/index.d.ts"
+        },
+        "./config/environments": {
+            "import": "./dist/config/environments.js",
+            "types": "./dist/config/environments.d.ts"
+        },
+        "./pages/Login": {
+            "import": "./dist/pages/Login/index.js",
+            "types": "./dist/pages/Login/index.d.ts"
+        },
+        "./pages/Claims": {
+            "import": "./dist/pages/Claims/index.js",
+            "types": "./dist/pages/Claims/index.d.ts"
+        },
+        "./pages/Settings": {
+            "import": "./dist/pages/Settings/index.js",
+            "types": "./dist/pages/Settings/index.d.ts"
+        },
+        "./pages/*": {
+            "import": "./dist/pages/*.js",
+            "types": "./dist/pages/*.d.ts"
+        },
+        "./modules/banking/pages/StampDuty/SaveStampDuty": {
+            "import": "./dist/modules/banking/pages/StampDuty/SaveStampDuty/index.js",
+            "types": "./dist/modules/banking/pages/StampDuty/SaveStampDuty/index.d.ts"
+        },
+        "./modules/banking/pages/Receipts/SaveReceipt": {
+            "import": "./dist/modules/banking/pages/Receipts/SaveReceipt/index.js",
+            "types": "./dist/modules/banking/pages/Receipts/SaveReceipt/index.d.ts"
+        },
+        "./modules/banking/pages/Receipts": {
+            "import": "./dist/modules/banking/pages/Receipts/index.js",
+            "types": "./dist/modules/banking/pages/Receipts/index.d.ts"
+        },
+        "./modules/banking/pages/Receipts/ReceiptDetail": {
+            "import": "./dist/modules/banking/pages/Receipts/ReceiptDetail.js",
+            "types": "./dist/modules/banking/pages/Receipts/ReceiptDetail.d.ts"
+        },
+        "./modules/banking/pages/Payouts": {
+            "import": "./dist/modules/banking/pages/Payouts/index.js",
+            "types": "./dist/modules/banking/pages/Payouts/index.d.ts"
+        },
+        "./modules/banking/pages/CashDeposits/SaveCashDeposit/AccountSettingsSection": {
+            "import": "./dist/modules/banking/pages/CashDeposits/SaveCashDeposit/AccountSettingsSection.js",
+            "types": "./dist/modules/banking/pages/CashDeposits/SaveCashDeposit/AccountSettingsSection.d.ts"
+        },
+        "./modules/banking/overrides": {
+            "import": "./dist/modules/banking/overrides.js",
+            "types": "./dist/modules/banking/overrides.d.ts"
+        },
+        "./utils/apiClient": {
+            "import": "./dist/utils/apiClient.js",
+            "types": "./dist/utils/apiClient.d.ts"
+        },
+        "./utils/toast": {
+            "import": "./dist/utils/toast.js",
+            "types": "./dist/utils/toast.d.ts"
+        },
+        "./constants/api": {
+            "import": "./dist/constants/api.js",
+            "types": "./dist/constants/api.d.ts"
+        },
+        "./store/*": {
+            "import": "./dist/store/*.js",
+            "types": "./dist/store/*.d.ts"
+        },
+        "./styles/*": "./styles/*",
+        "./assets/*": "./assets/*"
+    },
+    "files": [
+        "dist",
+        "styles",
+        "assets"
+    ],
+    "scripts": {
+        "dev": "vite",
+        "build": "set NODE_OPTIONS=--max-old-space-size=8192 && vite build",
+        "preview": "vite preview",
+        "format": "prettier --write \"**/*.{js,jsx,ts,tsx,md}\"",
+        "build:lib": "set NODE_OPTIONS=--max-old-space-size=8192 && vite build --mode lib && (tsc -p tsconfig.build.json || echo [warn] .d.ts emitted with type errors)",
+        "build:types": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "prepare": "husky",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "prepublishOnly": "npm run build:lib",
+        "publish:github": "npm publish --registry https://npm.pkg.github.com"
+    },
+    "lint-staged": {
+        "*.{ts,tsx}": [
+            "eslint --fix --quiet",
+            "prettier --write"
+        ],
+        "*.{js,jsx,json,md,css,html}": [
+            "prettier --write"
+        ]
+    },
+    "dependencies": {
+        "@azure/msal-browser": "^5.6.2",
+        "@codemirror/autocomplete": "^6.20.0",
+        "@codemirror/commands": "^6.10.2",
+        "@codemirror/lang-cpp": "^6.0.3",
+        "@codemirror/lang-css": "^6.3.1",
+        "@codemirror/lang-html": "^6.4.11",
+        "@codemirror/lang-javascript": "^6.2.4",
+        "@codemirror/lang-json": "^6.0.2",
+        "@codemirror/lang-markdown": "^6.5.0",
+        "@codemirror/lang-python": "^6.2.1",
+        "@codemirror/lang-sql": "^6.10.0",
+        "@codemirror/lang-xml": "^6.1.0",
+        "@codemirror/language": "^6.12.1",
+        "@codemirror/legacy-modes": "^6.5.2",
+        "@codemirror/lint": "^6.9.4",
+        "@codemirror/state": "^6.5.4",
+        "@codemirror/view": "^6.39.15",
+        "@dnd-kit/core": "^6.3.1",
+        "@dnd-kit/sortable": "^10.0.0",
+        "@dnd-kit/utilities": "^3.2.2",
+        "@hookform/resolvers": "^5.2.2",
+        "@lezer/highlight": "^1.2.3",
+        "@nvest-solutions/common-react-components": "^0.1.22",
+        "@tinymce/tinymce-react": "^6.3.0",
+        "@xyflow/react": "^12.10.1",
+        "axios": "^1.13.2",
+        "clsx": "^2.0.0",
+        "codemirror": "^6.0.2",
+        "date-fns": "^2.30.0",
+        "dnd-kit": "^0.0.2",
+        "exceljs": "^4.4.0",
+        "html2pdf.js": "^0.14.0",
+        "immer": "^11.1.3",
+        "jspdf": "^4.1.0",
+        "jspdf-autotable": "^5.0.7",
+        "jwt-decode": "^4.0.0",
+        "lucide-react": "^0.294.0",
+        "react-helmet-async": "^2.0.5",
+        "react-select": "^5.10.2",
+        "react-window": "^2.2.6",
+        "recharts": "^2.15.4",
+        "skills": "^1.3.5",
+        "tesseract.js": "^5.0.0",
+        "tinymce": "^8.4.0",
+        "vitest": "^4.1.1",
+        "xlsx": "^0.18.5",
+        "zod": "^4.3.6"
+    },
+    "peerDependencies": {
+        "@tanstack/react-query": "^5.0.0",
+        "i18next": "^23.0.0 || ^24.0.0 || ^25.0.0",
+        "i18next-browser-languagedetector": "^8.0.0",
+        "react": "^18.0.0",
+        "react-dom": "^18.0.0",
+        "react-hook-form": "^7.0.0",
+        "react-i18next": "^15.0.0 || ^16.0.0",
+        "react-router-dom": "^6.0.0",
+        "zustand": "^4.0.0 || ^5.0.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.2",
+        "@playwright/test": "^1.58.2",
+        "@tailwindcss/vite": "^4.1.0",
+        "@tanstack/react-query": "^5.90.12",
+        "@tanstack/react-query-devtools": "^5.91.1",
+        "@types/node": "^22.0.0",
+        "@types/react": "^18.2.37",
+        "@types/react-dom": "^18.2.15",
+        "@types/react-window": "^1.8.8",
+        "@vitejs/plugin-react": "^5.1.2",
+        "@vitejs/plugin-react-swc": "^4.2.2",
+        "eslint": "^9.39.2",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-import-resolver-typescript": "^4.4.4",
+        "eslint-plugin-import-x": "^4.16.1",
+        "eslint-plugin-jsx-a11y": "^6.10.2",
+        "eslint-plugin-react-hooks": "^7.0.1",
+        "eslint-plugin-react-refresh": "^0.5.0",
+        "globals": "^17.3.0",
+        "husky": "^9.1.7",
+        "i18next": "^25.7.3",
+        "i18next-browser-languagedetector": "^8.2.0",
+        "javascript-obfuscator": "^5.3.0",
+        "lint-staged": "^16.3.2",
+        "prettier": "^3.8.1",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-hook-form": "^7.69.0",
+        "react-i18next": "^16.5.0",
+        "react-router-dom": "^6.20.0",
+        "rollup-plugin-visualizer": "^5.12.0",
+        "tailwindcss": "^4.1.0",
+        "typescript": "^5.2.2",
+        "typescript-eslint": "^8.56.0",
+        "vite": "^7.3.1",
+        "vite-plugin-dts": "^4.0.0",
+        "zustand": "^4.4.7"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/nvest-solutions/InsuranceCoreApp.git"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "restricted"
+    },
+    "keywords": [
+        "nvest",
+        "insurance",
+        "react",
+        "components"
+    ],
+    "author": "Nvest Solutions",
+    "license": "UNLICENSED"
+}

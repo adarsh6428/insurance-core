@@ -1,0 +1,82 @@
+{
+	"info": {
+		"_postman_id": "comm-acc-test-001",
+		"name": "Commission Accounting Rules - Test Scenarios",
+		"description": "Test scenarios for commission distribution accounting rules. Transaction codes: DIST01 (Payout), DIST02 (Recovery). Keywords: ROLECODE (SALES, BROKER), HASGSTREVERSECHARGE (Y or not sent).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{"key": "baseUrl", "value": "http://15.207.48.230:45900"},
+		{"key": "policyid", "value": "POL000000001"},
+		{"key": "intermediaryid", "value": "AGT000000001"},
+		{"key": "companycode", "value": "KIWI"},
+		{"key": "regcode", "value": "KIWI"},
+		{"key": "currencycode", "value": "INR"}
+	],
+	"item": [
+		{
+			"name": "1. Commission Payout (CMPYT)",
+			"item": [
+				{
+					"name": "1.1 Sales Agent Payout (no GST Rev Chg)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"{{intermediaryid}}\"},\n    \"param\": {\n        \"ROLECODE\": \"SALES\",\n        \"COMMISSIONAMOUNT\": 5000,\n        \"COMMISSIONTDSAMOUNT\": 500,\n        \"COMMISSIONNETAMOUNT\": 4500\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "1.2 Sales Agent Payout (with GST Rev Chg)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"{{intermediaryid}}\"},\n    \"param\": {\n        \"ROLECODE\": \"SALES\",\n        \"HASGSTREVERSECHARGE\": \"Y\",\n        \"COMMISSIONAMOUNT\": 5000,\n        \"COMMISSIONTDSAMOUNT\": 500,\n        \"COMMISSIONNETAMOUNT\": 4500,\n        \"COMMISSIONGSTAMOUNT\": 900\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "1.3 Broker Payout",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"BRK000000001\"},\n    \"param\": {\n        \"ROLECODE\": \"BROKER\",\n        \"BROKERAGEAMOUNT\": 8000,\n        \"BROKERAGETDSAMOUNT\": 800,\n        \"BROKERAGEGSTAMOUNT\": 1440,\n        \"BROKERAGENETAMOUNT\": 8640\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Commission Recovery (CMRCV)",
+			"item": [
+				{
+					"name": "2.1 Sales Agent Recovery (no GST Rev Chg)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"{{intermediaryid}}\"},\n    \"param\": {\n        \"ROLECODE\": \"SALES\",\n        \"COMMISSIONAMOUNT\": 2000,\n        \"COMMISSIONTDSAMOUNT\": 200,\n        \"COMMISSIONNETAMOUNT\": 1800\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "2.2 Sales Agent Recovery (with GST Rev Chg)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"{{intermediaryid}}\"},\n    \"param\": {\n        \"ROLECODE\": \"SALES\",\n        \"HASGSTREVERSECHARGE\": \"Y\",\n        \"COMMISSIONAMOUNT\": 2000,\n        \"COMMISSIONTDSAMOUNT\": 200,\n        \"COMMISSIONNETAMOUNT\": 1800,\n        \"COMMISSIONGSTAMOUNT\": 360\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "2.3 Broker Recovery",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"DIST02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\", \"intermediaryid\": \"BRK000000001\"},\n    \"param\": {\n        \"ROLECODE\": \"BROKER\",\n        \"BROKERAGEAMOUNT\": 3000,\n        \"BROKERAGETDSAMOUNT\": 300,\n        \"BROKERAGEGSTAMOUNT\": 540,\n        \"BROKERAGENETAMOUNT\": 3240\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		}
+	]
+}

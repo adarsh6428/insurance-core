@@ -1,0 +1,504 @@
+/**
+ * LimitsTable Component
+ * Premium data table for financial account limits with glassmorphic design
+ */
+import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Edit2,
+  Trash2,
+  Plus,
+  Filter,
+  X,
+  TrendingUp,
+  Shield,
+  Zap,
+} from 'lucide-react';
+import type { LimitsTableProps, SortConfig, LimitFilters } from './types';
+import LimitScopeBadge from './LimitScopeBadge';
+import {
+  getLimitTypeLabel,
+  getLimitTypeColor,
+  getLimitStatusLabel,
+  getLimitStatusColor,
+} from '@/services/limitService';
+import { formatCurrency } from '@/constants/currency';
+
+const LimitsTable: React.FC<LimitsTableProps> = ({
+  limits,
+  onEdit,
+  onDelete,
+  onAdd,
+  isLoading = false,
+}) => {
+  const { t } = useTranslation();
+  const [sortConfig, setSortConfig] = useState<SortConfig>({
+    field: 'startdate',
+    direction: 'desc',
+  });
+  const [filters, setFilters] = useState<LimitFilters>({});
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Get icon for limit type
+  const getLimitTypeIcon = (type: 'ALIM' | 'TRNS' | 'AGGR') => {
+    switch (type) {
+      case 'ALIM':
+        return <Shield className="w-4 h-4" />;
+      case 'TRNS':
+        return <Zap className="w-4 h-4" />;
+      case 'AGGR':
+        return <TrendingUp className="w-4 h-4" />;
+    }
+  };
+
+  // Sorting logic
+  const handleSort = (field: SortConfig['field']) => {
+    setSortConfig((prev) => ({
+      field,
+      direction: prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
+  };
+
+  // Filter and sort data
+  const processedLimits = useMemo(() => {
+    let filtered = [...limits];
+
+    // Apply filters
+    if (filters.type) {
+      filtered = filtered.filter((limit) => limit.limitutilisationtype === filters.type);
+    }
+    if (filters.status) {
+      filtered = filtered.filter((limit) => limit.status === filters.status);
+    }
+    if (filters.lob) {
+      filtered = filtered.filter((limit) => limit.lob === filters.lob);
+    }
+
+    // Apply sorting
+    filtered.sort((a, b) => {
+      let aValue: any = a[sortConfig.field];
+      let bValue: any = b[sortConfig.field];
+
+      // Handle date sorting
+      if (sortConfig.field === 'startdate') {
+        aValue = new Date(aValue || '').getTime();
+        bValue = new Date(bValue || '').getTime();
+      }
+
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return filtered;
+  }, [limits, filters, sortConfig]);
+
+  // Get unique LOBs for filter dropdown
+  const uniqueLOBs = useMemo(() => {
+    const lobs = limits.map((l) => l.lob).filter(Boolean);
+    return Array.from(new Set(lobs));
+  }, [limits]);
+
+  // Clear filters
+  const clearFilters = () => {
+    setFilters({});
+  };
+
+  const hasActiveFilters = Boolean(filters.type || filters.status || filters.lob);
+
+  // Sort icon component
+  const SortIcon: React.FC<{ field: SortConfig['field'] }> = ({ field }) => {
+    if (sortConfig.field !== field) {
+      return <ArrowUpDown className="w-4 h-4 opacity-40" />;
+    }
+    return sortConfig.direction === 'asc' ? (
+      <ArrowUp className="w-4 h-4 text-secondary-500" />
+    ) : (
+      <ArrowDown className="w-4 h-4 text-secondary-500" />
+    );
+  };
+
+  // Empty state
+  if (!isLoading && limits.length === 0) {
+    return (
+      <div className="glass rounded-2xl border border-slate-200 dark:border-slate-700 p-12 text-center animate-fade-in">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-primary-100 to-secondary-100 dark:from-primary-900/30 dark:to-secondary-900/30 mb-6">
+          <Shield className="w-10 h-10 text-primary-600 dark:text-primary-400" />
+        </div>
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+          {t('finance.limits.noLimits')}
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+          {t('finance.limits.emptyStateMessage', 'Configure limits to control transaction amounts and account usage across different scopes.')}
+        </p>
+        {onAdd && (
+          <button
+            onClick={onAdd}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+          >
+            <Plus className="w-5 h-5" />
+            {t('finance.limits.addLimit')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Header with filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {t('finance.limits.title')}
+          </h3>
+          <span className="px-3 py-1 text-sm font-medium rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400">
+            {processedLimits.length}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border transition-all duration-200 ${hasActiveFilters || showFilters
+              ? 'bg-secondary-50 dark:bg-secondary-900/20 border-secondary-300 dark:border-secondary-700 text-secondary-700 dark:text-secondary-400'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-gray-700 dark:text-gray-300 hover:border-secondary-300 dark:hover:border-secondary-700'
+              }`}
+          >
+            <Filter className="w-4 h-4" />
+            {t('common.filter')}
+            {hasActiveFilters && (
+              <span className="w-2 h-2 rounded-full bg-secondary-500 animate-pulse" />
+            )}
+          </button>
+
+          {onAdd && (
+            <button
+              onClick={onAdd}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-xl font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('finance.limits.addLimit')}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Filter panel */}
+      {showFilters && (
+        <div className="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4 animate-slide-in">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {t('finance.limits.utilizationType')}
+              </label>
+              <select
+                value={filters.type || ''}
+                onChange={(e) =>
+                  setFilters({ ...filters, type: e.target.value as any || undefined })
+                }
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent text-gray-900 dark:text-gray-100"
+              >
+                <option value="">{t('common.all')}</option>
+                <option value="ALIM">{t('finance.limits.utilisationTypes.ALIM')}</option>
+                <option value="TRNS">{t('finance.limits.utilisationTypes.TRNS')}</option>
+                <option value="AGGR">{t('finance.limits.utilisationTypes.AGGR')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {t('common.status')}
+              </label>
+              <select
+                value={filters.status || ''}
+                onChange={(e) =>
+                  setFilters({ ...filters, status: e.target.value as any || undefined })
+                }
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent text-gray-900 dark:text-gray-100"
+              >
+                <option value="">{t('common.all')}</option>
+                <option value="ACTV">{t('common.active')}</option>
+                <option value="INACTV">{t('common.inactive')}</option>
+                <option value="CLSD">{t('common.closed')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {t('finance.limits.lob')}
+              </label>
+              <select
+                value={filters.lob || ''}
+                onChange={(e) => setFilters({ ...filters, lob: e.target.value || undefined })}
+                className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent text-gray-900 dark:text-gray-100"
+              >
+                <option value="">{t('common.all')}</option>
+                {uniqueLOBs.map((lob) => (
+                  <option key={lob} value={lob}>
+                    {lob}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {hasActiveFilters && (
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={clearFilters}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+                {t('common.clearFilters')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Desktop table - Note: removed overflow-hidden to prevent popover clipping */}
+      <div className="hidden lg:block rounded-2xl border border-slate-200 dark:border-slate-700 glass relative">
+        <div className="overflow-x-visible">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                <th className="px-6 py-4 text-left">
+                  <button
+                    onClick={() => handleSort('limitamount')}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  >
+                    {t('finance.limits.limitAmount')}
+                    <SortIcon field="limitamount" />
+                  </button>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <button
+                    onClick={() => handleSort('limitutilisationtype')}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  >
+                    {t('finance.limits.utilizationType')}
+                    <SortIcon field="limitutilisationtype" />
+                  </button>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    {t('finance.limits.balanceAmount')}
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <button
+                    onClick={() => handleSort('startdate')}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  >
+                    {t('finance.limits.startDate')}
+                    <SortIcon field="startdate" />
+                  </button>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    {t('finance.limits.appliedTo', 'Applied To')}
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <button
+                    onClick={() => handleSort('status')}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  >
+                    {t('common.status')}
+                    <SortIcon field="status" />
+                  </button>
+                </th>
+                <th className="px-6 py-4 text-right">
+                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    {t('common.actions')}
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              {processedLimits.map((limit, index) => {
+                const typeColor = getLimitTypeColor(limit.limitutilisationtype);
+                const statusColor = getLimitStatusColor(limit.status);
+
+                return (
+                  <tr
+                    key={limit.financialaccountlimitno}
+                    className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors animate-fade-in relative hover:z-[50]"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-gray-900 dark:text-gray-100 text-lg">
+                        {formatCurrency(limit.limitamount)}
+                      </div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400">
+                        {limit.currencycode}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${typeColor.bg} ${typeColor.text} ${typeColor.darkBg} ${typeColor.darkText}`}
+                      >
+                        {getLimitTypeIcon(limit.limitutilisationtype)}
+                        {t(`finance.limits.utilisationTypes.${limit.limitutilisationtype}`)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {limit.balanceamount !== undefined ? (
+                        <div className="font-medium text-gray-900 dark:text-gray-100">
+                          {formatCurrency(limit.balanceamount)}
+                        </div>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-600 text-sm">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-gray-900 dark:text-gray-100">
+                        {new Date(limit.startdate).toLocaleDateString()}
+                      </div>
+                      {limit.enddate && (
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                          {t('common.to', { defaultValue: 'to' })} {new Date(limit.enddate).toLocaleDateString()}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <LimitScopeBadge limit={limit} />
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${statusColor.bg} ${statusColor.text} ${statusColor.darkBg} ${statusColor.darkText}`}
+                      >
+                        {t(`finance.instrumentStatuses.${limit.status}`)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => onEdit(limit)}
+                          className="p-2 hover:bg-primary-50 dark:hover:bg-primary-900/40 rounded-lg text-primary-600 dark:text-primary-400 transition-all hover:scale-110"
+                          title={t('common.edit')}
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => onDelete(limit.financialaccountlimitno)}
+                          className="p-2 hover:bg-rose-50 dark:hover:bg-rose-900/40 rounded-lg text-rose-600 dark:text-rose-400 transition-all hover:scale-110"
+                          title={t('common.delete')}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Mobile cards */}
+      <div className="lg:hidden space-y-3">
+        {processedLimits.map((limit, index) => {
+          const typeColor = getLimitTypeColor(limit.limitutilisationtype);
+          const statusColor = getLimitStatusColor(limit.status);
+
+          return (
+            <div
+              key={limit.financialaccountlimitno}
+              className="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4 animate-fade-in"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <div className="font-bold text-xl text-gray-900 dark:text-gray-100">
+                    {formatCurrency(limit.limitamount)}
+                  </div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    {limit.currencycode}
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${statusColor.bg} ${statusColor.text} ${statusColor.darkBg} ${statusColor.darkText}`}
+                >
+                  {getLimitStatusLabel(limit.status)}
+                </span>
+              </div>
+
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    {t('finance.limits.utilizationType')}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${typeColor.bg} ${typeColor.text} ${typeColor.darkBg} ${typeColor.darkText}`}
+                  >
+                    {getLimitTypeIcon(limit.limitutilisationtype)}
+                    {getLimitTypeLabel(limit.limitutilisationtype)}
+                  </span>
+                </div>
+
+                {limit.balanceamount !== undefined && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                      {t('finance.limits.balanceAmount')}
+                    </span>
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                      {formatCurrency(limit.balanceamount)}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    {t('finance.limits.startDate')}
+                  </span>
+                  <span className="text-sm text-gray-900 dark:text-gray-100">
+                    {new Date(limit.startdate).toLocaleDateString()}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    {t('finance.limits.appliedTo', 'Applied To')}
+                  </span>
+                  <LimitScopeBadge limit={limit} />
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+                <button
+                  onClick={() => onEdit(limit)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 text-primary-700 dark:text-primary-400 rounded-lg font-medium transition-colors"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  {t('common.edit')}
+                </button>
+                <button
+                  onClick={() => onDelete(limit.financialaccountlimitno)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/30 text-rose-700 dark:text-rose-400 rounded-lg font-medium transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {t('common.delete')}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Loading state */}
+      {isLoading && (
+        <div className="text-center py-12">
+          <div className="inline-block w-8 h-8 border-4 border-primary-200 dark:border-primary-800 border-t-primary-600 dark:border-t-primary-400 rounded-full animate-spin" />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LimitsTable;

@@ -1,0 +1,630 @@
+{
+	"info": {
+		"_postman_id": "acc-rules-test-002",
+		"name": "Accounting Rules - E2E Test Scenarios",
+		"description": "End-to-end test scenarios for receipt accounting rules organized by instrument type. Instruments: PYGT (Payment Gateway), CHEQ (Cheque), CHDP (Cash Deposit). Purposes: NWBS (New Business), CHDP (CD Account). Utilisation only for NWBS purpose.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{"key": "baseUrl", "value": "http://15.207.48.230:45900"},
+		{"key": "proposalid", "value": "P000000001827"},
+		{"key": "policyid", "value": "P0L0000000953"},
+		{"key": "cashdepositaccountno", "value": "ACD000000000207"},
+		{"key": "companycode", "value": "KIWI"},
+		{"key": "regcode", "value": "KIWI"},
+		{"key": "effectivedate", "value": ""},
+		{"key": "currencycode", "value": "INR"},
+		{"key": "customerid", "value": "CUST00000207"},
+		{"key": "customername", "value": "Customer Name"},
+		{"key": "payerid", "value": "AGT001"},
+		{"key": "payername", "value": "John Doe"}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set effectivedate to today's date in yyyy-MM-dd format",
+					"var today = new Date();",
+					"var yyyy = today.getFullYear();",
+					"var mm = String(today.getMonth() + 1).padStart(2, '0');",
+					"var dd = String(today.getDate()).padStart(2, '0');",
+					"var effectiveDate = yyyy + '-' + mm + '-' + dd;",
+					"pm.collectionVariables.set('effectivedate', effectiveDate);",
+					"console.log('Effective Date set to: ' + effectiveDate);"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "1. PYGT Scenarios (Payment Gateway)",
+			"item": [
+				{
+					"name": "P1. PYGT NWBS - NoMap→Map→Utilise→CNCL→Cancel",
+					"item": [
+						{
+							"name": "P1.1 SaveReceipt - No Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p1_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [],\n    \"receivedamount\": 10000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P1.2 MapReceiptToReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"receiptid\": \"{{p1_receiptid}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 10000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/MapReceiptToReferences"
+							}
+						},
+						{
+							"name": "P1.3 UtiliseReceiptMappingAmount - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{p1_receiptid}}\",\n            \"amount\": 10000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "P1.4 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p1_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "P1.5 CancelReceiptFromReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{p1_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "P2. PYGT NWBS - SaveWithMap→Utilise→CNCL→Cancel",
+					"item": [
+						{
+							"name": "P2.1 SaveReceipt - With NWBS Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p2_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 12000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 12000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P2.2 UtiliseReceiptMappingAmount - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{p2_receiptid}}\",\n            \"amount\": 12000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "P2.3 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p2_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "P2.4 CancelReceiptFromReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{p2_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "P3. PYGT CHDP - NoMap→Map→CNCL",
+					"item": [
+						{
+							"name": "P3.1 SaveReceipt - No Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p3_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [],\n    \"receivedamount\": 8000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P3.2 MapReceiptToReferences - CHDP",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"receiptid\": \"{{p3_receiptid}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 8000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/MapReceiptToReferences"
+							}
+						},
+						{
+							"name": "P3.3 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p3_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				},
+				{
+					"name": "P4. PYGT CHDP - SaveWithMap→CNCL",
+					"item": [
+						{
+							"name": "P4.1 SaveReceipt - With CHDP Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p4_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 9000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 9000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P4.2 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p4_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				},
+				{
+					"name": "P5. PYGT Mixed - SaveNWBS→MapCHDP→UtiliseNWBS→CNCL→Cancel",
+					"item": [
+						{
+							"name": "P5.1 SaveReceipt - With NWBS Mapping (12k)",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p5_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 12000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 20000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P5.2 MapReceiptToReferences - CHDP (8k)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"receiptid\": \"{{p5_receiptid}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 8000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/MapReceiptToReferences"
+							}
+						},
+						{
+							"name": "P5.3 UtiliseReceiptMappingAmount - NWBS Only",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{p5_receiptid}}\",\n            \"amount\": 12000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "P5.4 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p5_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "P5.5 CancelReceiptFromReferences - NWBS only",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{p5_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "P6. PYGT - NoMap→CNCL (Orphan Cancel)",
+					"item": [
+						{
+							"name": "P6.1 SaveReceipt - No Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('p6_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [],\n    \"receivedamount\": 7000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "P6.2 UpdateReceiptStatus - CNCL (Orphan)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{p6_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2. CHEQ Scenarios (Cheque)",
+			"item": [
+				{
+					"name": "C1. CHEQ NWBS - SUBM→CNCL (Cancel before DEPS)",
+					"item": [
+						{
+							"name": "C1.1 SaveReceipt - CHEQ SUBM With NWBS Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c1_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 15000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 15000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C1.2 UpdateReceiptStatus - CNCL (before DEPS)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c1_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				},
+				{
+					"name": "C2. CHEQ NWBS - SUBM→DEPS→Utilise→BNCD→Cancel",
+					"item": [
+						{
+							"name": "C2.1 SaveReceipt - CHEQ SUBM With NWBS Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c2_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 16000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 16000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C2.2 UpdateReceiptStatus - DEPS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c2_receiptid}}\"],\n    \"receiptstatus\": \"DEPS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C2.3 UtiliseReceiptMappingAmount - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{c2_receiptid}}\",\n            \"amount\": 16000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "C2.4 UpdateReceiptStatus - BNCD (Bounce)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c2_receiptid}}\"],\n    \"receiptstatus\": \"BNCD\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"PAYMENTNOTRECEIVED\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C2.5 CancelReceiptFromReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{c2_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "C3. CHEQ NWBS - SaveWithMap→DEPS→BNCD→Unmap (before utilise)",
+					"item": [
+						{
+							"name": "C3.1 SaveReceipt - CHEQ With NWBS Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c3_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 18000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 18000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C3.2 UpdateReceiptStatus - DEPS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c3_receiptid}}\"],\n    \"receiptstatus\": \"DEPS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C3.3 UpdateReceiptStatus - BNCD (Bounce)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c3_receiptid}}\"],\n    \"receiptstatus\": \"BNCD\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"PAYMENTNOTRECEIVED\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C3.4 UnmapReceiptFromReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{c3_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UnmapReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "C4. CHEQ CHDP - SaveWithMap→DEPS→BNCD",
+					"item": [
+						{
+							"name": "C4.1 SaveReceipt - CHEQ With CHDP Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c4_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 14000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 14000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C4.2 UpdateReceiptStatus - DEPS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c4_receiptid}}\"],\n    \"receiptstatus\": \"DEPS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C4.3 UpdateReceiptStatus - BNCD (Bounce)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c4_receiptid}}\"],\n    \"receiptstatus\": \"BNCD\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"PAYMENTNOTRECEIVED\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				},
+				{
+					"name": "C5. CHEQ Mixed - SaveNWBS→MapCHDP→DEPS→UtiliseNWBS→BNCD→Cancel",
+					"item": [
+						{
+							"name": "C5.1 SaveReceipt - CHEQ With NWBS Mapping (15k)",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c5_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 15000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 25000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C5.2 MapReceiptToReferences - CHDP (10k)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"receiptid\": \"{{c5_receiptid}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 10000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/MapReceiptToReferences"
+							}
+						},
+						{
+							"name": "C5.3 UpdateReceiptStatus - DEPS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c5_receiptid}}\"],\n    \"receiptstatus\": \"DEPS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C5.4 UtiliseReceiptMappingAmount - NWBS Only",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{c5_receiptid}}\",\n            \"amount\": 15000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "C5.5 UpdateReceiptStatus - BNCD (Bounce)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c5_receiptid}}\"],\n    \"receiptstatus\": \"BNCD\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"PAYMENTNOTRECEIVED\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C5.6 CancelReceiptFromReferences - NWBS only",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{c5_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "C6. CHEQ - NoMap→DEPS→BNCD (Orphan Bounce)",
+					"item": [
+						{
+							"name": "C6.1 SaveReceipt - CHEQ SUBM (No Mapping)",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c6_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [],\n    \"receivedamount\": 11000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C6.2 UpdateReceiptStatus - DEPS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c6_receiptid}}\"],\n    \"receiptstatus\": \"DEPS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "C6.3 UpdateReceiptStatus - BNCD (Orphan Bounce)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c6_receiptid}}\"],\n    \"receiptstatus\": \"BNCD\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"PAYMENTNOTRECEIVED\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				},
+				{
+					"name": "C7. CHEQ - NoMap→CNCL (Orphan Cancel)",
+					"item": [
+						{
+							"name": "C7.1 SaveReceipt - CHEQ SUBM (No Mapping)",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('c7_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [],\n    \"receivedamount\": 9000,\n    \"instrument\": \"CHEQ\",\n    \"receiptstatus\": \"SUBM\",\n    \"payerdetails\": {\"payerid\": \"{{payerid}}\", \"payertype\": \"AGNT\", \"payername\": \"{{payername}}\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"BANK\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"CHQ_{{$timestamp}}\", \"chequedetails\": {\"chequedate\": \"{{effectivedate}}\", \"bankdetails\": {\"bankname\": \"ICICI Bank\"}}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "C7.2 UpdateReceiptStatus - CNCL (Orphan Cancel)",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{c7_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. CHDP Scenarios (Agent Cash Deposit Instrument)",
+			"item": [
+				{
+					"name": "A0. Prerequisite - Fund CD Account (PYGT→CHDP)",
+					"item": [
+						{
+							"name": "A0.1 SaveReceipt - PYGT With CHDP Mapping (Initial Deposit)",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('a0_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 500000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 500000,\n    \"instrument\": \"PYGT\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"AGT001\", \"payertype\": \"AGNT\", \"payername\": \"Test Agent\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"instrumentno\": \"PYGT_INIT_{{$timestamp}}\", \"paymentgatewaydetails\": {\"pygtmethod\": \"UPI\", \"mid\": \"7423000110\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						}
+					]
+				},
+				{
+					"name": "A1. CHDP NWBS - SaveWithMap→Utilise→CNCL→Cancel",
+					"item": [
+						{
+							"name": "A1.1 SaveReceipt - CHDP With NWBS Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('a1_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"},\n            \"amount\": 20000,\n            \"purpose\": \"NWBS\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 20000,\n    \"instrument\": \"CHDP\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"AGT001\", \"payertype\": \"AGNT\", \"payername\": \"Test Agent\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"cashdepositdetails\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "A1.2 UtiliseReceiptMappingAmount - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"purpose\": \"NWBS\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"referenceid\": {\"policyid\": \"{{policyid}}\"},\n    \"receipts\": [\n        {\n            \"receiptid\": \"{{a1_receiptid}}\",\n            \"amount\": 20000,\n            \"filterparam\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UtiliseReceiptMappingAmount"
+							}
+						},
+						{
+							"name": "A1.3 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{a1_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						},
+						{
+							"name": "A1.4 CancelReceiptFromReferences - NWBS",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptid\": \"{{a1_receiptid}}\",\n    \"references\": [\n        {\n            \"referenceid\": {\"proposalid\": \"{{proposalid}}\"}\n        }\n    ],\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {\"istesting\": true}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/CancelReceiptFromReferences"
+							}
+						}
+					]
+				},
+				{
+					"name": "A2. CHDP CHDP - SaveWithMap→CNCL (CD to CD)",
+					"item": [
+						{
+							"name": "A2.1 SaveReceipt - CHDP With CHDP Mapping",
+							"event": [{"listen": "test", "script": {"exec": ["var jsonData = pm.response.json();", "if (jsonData.statusCode === 200 && jsonData.response) {", "    pm.collectionVariables.set('a2_receiptid', jsonData.response.receiptid);", "} else { pm.execution.setNextRequest(null); }", "pm.test('Receipt saved - ' + (jsonData.response ? jsonData.response.receiptid : 'FAILED'), function() { pm.expect(jsonData.statusCode).to.eql(200); });"], "type": "text/javascript"}}],
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"companycode\": \"{{companycode}}\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"receipts\": [\n        {\n            \"referenceid\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"},\n            \"amount\": 15000,\n            \"purpose\": \"CHDP\",\n            \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"}\n        }\n    ],\n    \"receivedamount\": 15000,\n    \"instrument\": \"CHDP\",\n    \"receiptstatus\": \"RLSD\",\n    \"payerdetails\": {\"payerid\": \"AGT001\", \"payertype\": \"AGNT\", \"payername\": \"Test Agent\"},\n    \"customerdetails\": {\"customerid\": \"{{customerid}}\", \"customername\": \"{{customername}}\"},\n    \"sourcedetails\": {\"source\": \"DIRECT\", \"branchcode\": \"MUMBAI001\", \"intermediaryid\": \"AGNT0101\"},\n    \"instrumentdetails\": {\"cashdepositdetails\": {\"cashdepositaccountno\": \"{{cashdepositaccountno}}\"}},\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/SaveReceipt"
+							}
+						},
+						{
+							"name": "A2.2 UpdateReceiptStatus - CNCL",
+							"request": {
+								"method": "POST",
+								"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+								"body": {"mode": "raw", "raw": "{\n    \"receiptids\": [\"{{a2_receiptid}}\"],\n    \"receiptstatus\": \"CNCL\",\n    \"effectivedate\": \"{{effectivedate}}\",\n    \"statusdetails\": {\"reason\": \"CANCELANDREBOOK\"},\n    \"companycode\": \"{{companycode}}\",\n    \"param\": {}\n}"},
+								"url": "{{baseUrl}}/pastransaction/api/UpdateReceiptStatus"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

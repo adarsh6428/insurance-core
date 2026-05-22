@@ -1,0 +1,3130 @@
+/* Premium Insurance Design System */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
+
+@import 'tailwindcss';
+@import './tailwind.preset.css';
+
+/* Scan core source and CRC component library for Tailwind class names */
+@source "..";
+@source "../../node_modules/@nvest-solutions/common-react-components/dist";
+
+/* Import modular styles */
+@import './backgrounds.css';
+@import './loaders.css';
+@import './ui-preferences.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Map brand CSS variables to Tailwind v4 theme namespace */
+@theme {
+    --color-primary-50: var(--brand-primary-50);
+    --color-primary-100: var(--brand-primary-100);
+    --color-primary-200: var(--brand-primary-200);
+    --color-primary-300: var(--brand-primary-300);
+    --color-primary-400: var(--brand-primary-400);
+    --color-primary-500: var(--brand-primary-500);
+    --color-primary-600: var(--brand-primary-600);
+    --color-primary-700: var(--brand-primary-700);
+    --color-primary-800: var(--brand-primary-800);
+    --color-primary-900: var(--brand-primary-900);
+    --color-primary-950: var(--brand-primary-950);
+
+    --color-secondary-50: var(--brand-secondary-50);
+    --color-secondary-100: var(--brand-secondary-100);
+    --color-secondary-200: var(--brand-secondary-200);
+    --color-secondary-300: var(--brand-secondary-300);
+    --color-secondary-400: var(--brand-secondary-400);
+    --color-secondary-500: var(--brand-secondary-500);
+    --color-secondary-600: var(--brand-secondary-600);
+    --color-secondary-700: var(--brand-secondary-700);
+    --color-secondary-800: var(--brand-secondary-800);
+    --color-secondary-900: var(--brand-secondary-900);
+    --color-secondary-950: var(--brand-secondary-950);
+
+    /* Semantic tokens for @nvest-solutions/common-react-components (light mode) */
+    --color-foreground: #334155; /* slate-700  — labels */
+    --color-muted-foreground: #94a3b8; /* slate-400  — icons & placeholder */
+    --color-input-border: #e2e8f0; /* slate-200  — input border */
+    --color-input-bg: #ffffff; /* white      — input background */
+    --color-ring: var(--brand-primary-400);
+    --color-error: #e11d48; /* rose-600 */
+    --color-surface: #ffffff; /* white */
+    --color-surface-elevated: #f1f5f9; /* slate-100 */
+    --color-background: #ffffff; /* white — CRC dropdown/popup bg */
+    --color-border: #e2e8f0; /* slate-200 — CRC generic border */
+
+    /* Bare semantic primary — CRC uses bg-primary / text-primary-foreground (no shade) */
+    --color-primary: var(--brand-primary-600);
+    --color-primary-foreground: #ffffff;
+
+    /* Custom font sizes — Tailwind v4 uses --text-* namespace (not --font-size-*) */
+    --text-2xs: 0.625rem;
+    --text-2xs--line-height: 0.875rem;
+    --text-3xs: 0.5rem;
+    --text-3xs--line-height: 0.75rem;
+}
+
+html {
+    /* Clip horizontal overflow from decorative background pseudo-elements */
+    overflow-x: clip;
+}
+
+body {
+    @apply bg-gray-50 dark:bg-slate-900;
+}
+
+/* ==============================================
+   THEME VARIABLES
+   ============================================== */
+
+:root {
+    --brand-primary-50: #eff6ff;
+    --brand-primary-100: #dbeafe;
+    --brand-primary-200: #bfdbfe;
+    --brand-primary-300: #93c5fd;
+    --brand-primary-400: #60a5fa;
+    --brand-primary-500: #3b82f6;
+    --brand-primary-600: #2563eb;
+    --brand-primary-700: #1d4ed8;
+    --brand-primary-800: #1e40af;
+    --brand-primary-900: #1e3a8a;
+    --brand-primary-950: #172554;
+
+    --brand-secondary-50: #fffbeb;
+    --brand-secondary-100: #fef3c7;
+    --brand-secondary-200: #fde68a;
+    --brand-secondary-300: #fcd34d;
+    --brand-secondary-400: #fbbf24;
+    --brand-secondary-500: #f59e0b;
+    --brand-secondary-600: #d97706;
+    --brand-secondary-700: #b45309;
+    --brand-secondary-800: #92400e;
+    --brand-secondary-900: #78350f;
+    --brand-secondary-950: #451a03;
+
+    --font-display: 'Source Serif 4', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+    --shadow-sm:
+        0 1px 3px rgba(30, 58, 138, 0.06), 0 1px 2px rgba(30, 58, 138, 0.04);
+    --shadow-md:
+        0 4px 6px -1px rgba(30, 58, 138, 0.07),
+        0 2px 4px -1px rgba(30, 58, 138, 0.04);
+    --shadow-lg:
+        0 10px 15px -3px rgba(30, 58, 138, 0.08),
+        0 4px 6px -2px rgba(30, 58, 138, 0.04);
+    --shadow-xl:
+        0 20px 25px -5px rgba(30, 58, 138, 0.1),
+        0 10px 10px -5px rgba(30, 58, 138, 0.04);
+    --shadow-glow: 0 0 20px rgba(245, 158, 11, 0.15);
+}
+
+/* Semantic token overrides — dark mode */
+.dark {
+    --color-foreground: #cbd5e1; /* slate-300 */
+    --color-muted-foreground: #64748b; /* slate-500 */
+    --color-input-border: #475569; /* slate-600 */
+    --color-input-bg: #1e293b; /* slate-800 */
+    --color-ring: var(--brand-primary-500);
+    --color-error: #fb7185; /* rose-400 */
+    --color-surface: #334155; /* slate-700 */
+    --color-surface-elevated: #475569; /* slate-600 */
+    --color-background: #0f172a; /* slate-900 */
+    --color-border: #475569; /* slate-600 */
+    --color-primary: var(--brand-primary-500);
+    --color-primary-foreground: #ffffff;
+}
+
+/* Ensure library semantic color utilities resolve correctly.
+   Tailwind's class scanner may not always detect classes used
+   only inside the bundled library dist (e.g. text-error in FormControl). */
+.text-error {
+    color: var(--color-error, #e11d48);
+}
+.dark .text-error {
+    color: var(--color-error, #fb7185);
+}
+.text-foreground {
+    color: var(--color-foreground, #334155);
+}
+.dark .text-foreground {
+    color: var(--color-foreground, #cbd5e1);
+}
+.text-muted-foreground {
+    color: var(--color-muted-foreground, #94a3b8);
+}
+.dark .text-muted-foreground {
+    color: var(--color-muted-foreground, #64748b);
+}
+.bg-surface {
+    background-color: var(--color-surface, #ffffff);
+}
+.dark .bg-surface {
+    background-color: var(--color-surface, #334155);
+}
+.bg-surface-elevated {
+    background-color: var(--color-surface-elevated, #f1f5f9);
+}
+.dark .bg-surface-elevated {
+    background-color: var(--color-surface-elevated, #475569);
+}
+.bg-input-bg {
+    background-color: var(--color-input-bg, #ffffff);
+}
+.dark .bg-input-bg {
+    background-color: var(--color-input-bg, #1e293b);
+}
+.border-input-border {
+    border-color: var(--color-input-border, #e2e8f0);
+}
+.dark .border-input-border {
+    border-color: var(--color-input-border, #475569);
+}
+.bg-primary {
+    background-color: var(--color-primary);
+}
+.text-primary-foreground {
+    color: var(--color-primary-foreground, #ffffff);
+}
+.border-primary {
+    border-color: var(--color-primary);
+}
+.bg-background {
+    background-color: var(--color-background, #ffffff);
+}
+.dark .bg-background {
+    background-color: var(--color-background, #0f172a);
+}
+.border-border {
+    border-color: var(--color-border, #e2e8f0);
+}
+.dark .border-border {
+    border-color: var(--color-border, #475569);
+}
+.divide-border > :not(:last-child) {
+    border-color: var(--color-border, #e2e8f0);
+}
+.dark .divide-border > :not(:last-child) {
+    border-color: var(--color-border, #475569);
+}
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.no-spinner {
+    -moz-appearance: textfield;
+}
+/* CRC portaled popups (z-50) must sit above SlidePanel (z-index: 9999) */
+[role='listbox'].fixed,
+[role='dialog'][id^='date-picker-calendar'] {
+    z-index: 10000 !important;
+}
+
+/* Ensure pointer cursor on all interactive elements */
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+/* Brand themes */
+[data-theme='hdfc'] {
+    --brand-primary-50: #fef2f2;
+    --brand-primary-100: #fee2e2;
+    --brand-primary-200: #fecaca;
+    --brand-primary-300: #fca5a5;
+    --brand-primary-400: #f87171;
+    --brand-primary-500: #ef4444;
+    --brand-primary-600: #dc2626;
+    --brand-primary-700: #b91c1c;
+    --brand-primary-800: #991b1b;
+    --brand-primary-900: #7f1d1d;
+}
+
+[data-theme='icici'] {
+    --brand-primary-50: #faf5ff;
+    --brand-primary-100: #f3e8ff;
+    --brand-primary-200: #e9d5ff;
+    --brand-primary-300: #d8b4fe;
+    --brand-primary-400: #c084fc;
+    --brand-primary-500: #a855f7;
+    --brand-primary-600: #9333ea;
+    --brand-primary-700: #7c3aed;
+    --brand-primary-800: #6b21a8;
+    --brand-primary-900: #581c87;
+}
+
+[data-theme='sbi'] {
+    --brand-primary-50: #ecfeff;
+    --brand-primary-100: #cffafe;
+    --brand-primary-200: #a5f3fc;
+    --brand-primary-300: #67e8f9;
+    --brand-primary-400: #22d3ee;
+    --brand-primary-500: #06b6d4;
+    --brand-primary-600: #0891b2;
+    --brand-primary-700: #0e7490;
+    --brand-primary-800: #155e75;
+    --brand-primary-900: #164e63;
+}
+
+[data-theme='nvest'] {
+    --brand-primary-50: #f2f3fc;
+    --brand-primary-100: #e6e8f9;
+    --brand-primary-200: #c9cef2;
+    --brand-primary-300: #a8b1ea;
+    --brand-primary-400: #7a87de;
+    --brand-primary-500: #5562d1;
+    --brand-primary-600: #3039c9;
+    --brand-primary-700: #2530a8;
+    --brand-primary-800: #1d2786;
+    --brand-primary-900: #171e64;
+    --brand-primary-950: #0f1442;
+
+    --brand-secondary-50: #effcfc;
+    --brand-secondary-100: #d8f7f8;
+    --brand-secondary-200: #b4eff1;
+    --brand-secondary-300: #80e3e7;
+    --brand-secondary-400: #45d0d6;
+    --brand-secondary-500: #28b5bc;
+    --brand-secondary-600: #1e939e;
+    --brand-secondary-700: #1c7680;
+    --brand-secondary-800: #1e5f68;
+    --brand-secondary-900: #1d4f58;
+    --brand-secondary-950: #0f2d33;
+}
+
+/* ==============================================
+   COMPONENT STYLES
+   ============================================== */
+
+@layer components {
+    /* Input styles */
+    .input-base {
+        @apply w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-sm text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500;
+    }
+
+    .input-sm {
+        @apply w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-xs text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500;
+    }
+
+    .input-lg {
+        @apply w-full px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-base text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500;
+    }
+
+    .input-error {
+        @apply border-rose-400 dark:border-rose-500
+           focus:border-rose-400
+           dark:focus:border-rose-500;
+    }
+
+    .input-base:disabled,
+    .input-sm:disabled,
+    .input-lg:disabled {
+        @apply bg-slate-100 dark:bg-slate-700 cursor-not-allowed opacity-60;
+    }
+
+    /* Browser autofill background override — keeps inputs visually consistent */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+        -webkit-text-fill-color: var(--color-slate-900);
+        -webkit-box-shadow: 0 0 0px 1000px white inset;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .dark input:-webkit-autofill,
+    .dark input:-webkit-autofill:hover,
+    .dark input:-webkit-autofill:focus {
+        -webkit-text-fill-color: white;
+        -webkit-box-shadow: 0 0 0px 1000px var(--color-slate-800) inset;
+    }
+
+    .select-base {
+        @apply w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-sm text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500
+           appearance-none cursor-pointer pr-10;
+    }
+
+    .select-sm {
+        @apply w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-xs text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500
+           appearance-none cursor-pointer pr-8;
+    }
+
+    .textarea-base {
+        @apply w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600
+           bg-white dark:bg-slate-800
+           text-sm text-slate-900 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           transition duration-200
+           focus:outline-hidden focus:ring-2 focus:border-primary-400
+           dark:focus:border-primary-500
+           min-h-[100px] resize-y;
+    }
+
+    .form-field {
+        @apply space-y-1.5;
+    }
+
+    .form-field > label {
+        @apply block text-sm font-medium text-slate-700 dark:text-slate-300;
+    }
+
+    .form-field > label .required {
+        @apply text-rose-500 ml-0.5;
+    }
+
+    /* Card styles */
+    .card-sm {
+        @apply p-3 rounded-lg border transition duration-200;
+    }
+
+    .card-base {
+        @apply p-4 rounded-xl border transition duration-200;
+    }
+
+    .card-lg {
+        @apply p-5 rounded-xl border transition duration-200;
+    }
+
+    .card-default {
+        @apply bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700;
+    }
+
+    .card-subtle {
+        @apply border transition duration-200;
+        background-color: rgba(248, 250, 252, 0.5);
+        border-color: rgba(226, 232, 240, 0.5);
+    }
+
+    .dark .card-subtle {
+        background-color: rgba(30, 41, 59, 0.5);
+        border-color: rgba(51, 65, 85, 0.5);
+    }
+
+    .card-interactive {
+        @apply bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700
+           cursor-pointer
+           hover:bg-gray-50 dark:hover:bg-slate-700
+           hover:border-gray-300 dark:hover:border-slate-600
+           hover:shadow-xs;
+    }
+
+    .card-selectable {
+        @apply relative cursor-pointer border-2 transition duration-200
+           border-gray-200 dark:border-slate-700
+           bg-white dark:bg-slate-800
+           hover:border-primary-300 dark:hover:border-primary-700
+           hover:shadow-xs;
+    }
+
+    .card-selectable.selected,
+    .card-selectable[data-selected='true'] {
+        @apply border-primary-500 bg-primary-50 shadow-md;
+    }
+
+    .dark .card-selectable.selected,
+    .dark .card-selectable[data-selected='true'] {
+        background-color: color-mix(
+            in srgb,
+            var(--brand-primary-900) 30%,
+            transparent
+        );
+    }
+
+    .card-selectable:disabled,
+    .card-selectable.disabled {
+        @apply cursor-not-allowed opacity-60;
+    }
+
+    /* Selection indicator */
+    .selection-indicator {
+        @apply w-6 h-6 rounded-full flex items-center justify-center
+           border-2 border-gray-300 dark:border-slate-600
+           transition duration-200;
+    }
+
+    .selection-indicator.selected,
+    .selection-indicator[data-selected='true'] {
+        @apply bg-primary-500 border-primary-500 text-white;
+    }
+
+    .selection-indicator-sm {
+        @apply w-5 h-5 rounded-full flex items-center justify-center
+           border-2 border-gray-300 dark:border-slate-600
+           transition duration-200;
+    }
+
+    .selection-indicator-sm.selected,
+    .selection-indicator-sm[data-selected='true'] {
+        @apply bg-primary-500 border-primary-500 text-white;
+    }
+
+    /* Grid layouts */
+    .grid-cards-2 {
+        @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+    }
+
+    .grid-cards-3 {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4;
+    }
+
+    .grid-cards-4 {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4;
+    }
+
+    .grid-cards-2-dense {
+        @apply grid grid-cols-1 md:grid-cols-2 gap-3;
+    }
+
+    .grid-cards-3-dense {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3;
+    }
+
+    .grid-cards-4-dense {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3;
+    }
+
+    /* Section spacing */
+    .section-gap {
+        @apply space-y-6;
+    }
+
+    .section-gap-sm {
+        @apply space-y-4;
+    }
+
+    .section-gap-lg {
+        @apply space-y-8;
+    }
+
+    /* Summary cards */
+    .summary-card {
+        @apply flex items-center justify-between p-4 rounded-xl border-2 transition duration-200;
+    }
+
+    .summary-card-success {
+        @apply border-emerald-200 bg-emerald-50 dark:border-emerald-800;
+    }
+    .dark .summary-card-success {
+        background-color: rgba(6, 78, 59, 0.2);
+    }
+
+    .summary-card-warning {
+        @apply border-amber-200 bg-amber-50 dark:border-amber-800;
+    }
+    .dark .summary-card-warning {
+        background-color: rgba(120, 53, 15, 0.2);
+    }
+
+    .summary-card-error {
+        @apply border-rose-200 bg-rose-50 dark:border-rose-800;
+    }
+    .dark .summary-card-error {
+        background-color: rgba(136, 19, 55, 0.2);
+    }
+
+    .summary-card-info {
+        @apply border-blue-200 bg-blue-50 dark:border-blue-800;
+    }
+    .dark .summary-card-info {
+        background-color: rgba(30, 58, 138, 0.2);
+    }
+
+    /* Info boxes */
+    .info-box {
+        @apply rounded-lg p-3 border text-sm;
+    }
+
+    .info-box-info {
+        @apply bg-blue-50 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400;
+    }
+    .dark .info-box-info {
+        background-color: rgba(30, 58, 138, 0.2);
+    }
+
+    .info-box-success {
+        @apply bg-emerald-50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400;
+    }
+    .dark .info-box-success {
+        background-color: rgba(6, 78, 59, 0.2);
+    }
+
+    .info-box-warning {
+        @apply bg-amber-50 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400;
+    }
+    .dark .info-box-warning {
+        background-color: rgba(120, 53, 15, 0.2);
+    }
+
+    .info-box-error {
+        @apply bg-rose-50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-400;
+    }
+    .dark .info-box-error {
+        background-color: rgba(136, 19, 55, 0.2);
+    }
+
+    /* Badges */
+    .badge {
+        @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full;
+    }
+
+    .badge-lg {
+        @apply inline-flex items-center px-3 py-1 text-sm font-medium rounded-full;
+    }
+
+    .badge-primary {
+        @apply bg-primary-100 text-primary-700 dark:text-primary-300;
+    }
+    .dark .badge-primary {
+        background-color: color-mix(
+            in srgb,
+            var(--brand-primary-900) 30%,
+            transparent
+        );
+    }
+
+    .badge-secondary {
+        @apply bg-secondary-100 text-secondary-700 dark:text-secondary-300;
+    }
+    .dark .badge-secondary {
+        background-color: color-mix(
+            in srgb,
+            var(--brand-secondary-900) 30%,
+            transparent
+        );
+    }
+
+    .badge-success {
+        @apply bg-emerald-100 text-emerald-700 dark:text-emerald-300;
+    }
+    .dark .badge-success {
+        background-color: rgba(6, 78, 59, 0.3);
+    }
+
+    .badge-warning {
+        @apply bg-amber-100 text-amber-700 dark:text-amber-300;
+    }
+    .dark .badge-warning {
+        background-color: rgba(120, 53, 15, 0.3);
+    }
+
+    .badge-error {
+        @apply bg-rose-100 text-rose-700 dark:text-rose-300;
+    }
+    .dark .badge-error {
+        background-color: rgba(136, 19, 55, 0.3);
+    }
+
+    .badge-info {
+        @apply bg-blue-100 text-blue-700 dark:text-blue-300;
+    }
+    .dark .badge-info {
+        background-color: rgba(30, 58, 138, 0.3);
+    }
+
+    .badge-neutral {
+        @apply bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300;
+    }
+
+    /* Badges with custom colors from master keywords - auto-adapt for dark mode */
+    .dark .badge-custom-colors {
+        filter: brightness(0.65) saturate(0.85);
+    }
+
+    /* Mini badges - very compact */
+    .badge-mini {
+        @apply text-[10px] px-1.5 py-0.5 rounded font-medium;
+    }
+    .badge-mini-info {
+        @apply bg-blue-100 text-blue-700;
+    }
+    .dark .badge-mini-info {
+        background-color: rgba(30, 58, 138, 0.3);
+        @apply text-blue-300;
+    }
+    .badge-mini-warning {
+        @apply bg-amber-100 text-amber-700;
+    }
+    .dark .badge-mini-warning {
+        background-color: rgba(120, 53, 15, 0.3);
+        @apply text-amber-300;
+    }
+
+    /* ==============================================
+     FUND ALLOCATION - Premium Fintech Design
+     ============================================== */
+
+    /* Allocation Header */
+    .fund-allocation-header {
+        @apply p-5 rounded-2xl border transition duration-300;
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(248, 250, 252, 0.8) 100%
+        );
+        border-color: rgba(226, 232, 240, 0.8);
+        box-shadow: 0 4px 20px -4px rgba(30, 58, 138, 0.08);
+    }
+    .dark .fund-allocation-header {
+        background: linear-gradient(
+            135deg,
+            rgba(30, 41, 59, 0.9) 0%,
+            rgba(15, 23, 42, 0.8) 100%
+        );
+        border-color: rgba(51, 65, 85, 0.6);
+        box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Fund Card */
+    .fund-card {
+        @apply relative p-4 rounded-xl border-2 overflow-hidden transition duration-300;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-color: #e2e8f0;
+        animation: fadeInUp 0.4s ease-out both;
+    }
+    .fund-card:hover {
+        border-color: var(--brand-primary-300);
+        box-shadow: 0 8px 24px -8px rgba(30, 58, 138, 0.15);
+        transform: translateY(-2px);
+    }
+    .dark .fund-card {
+        background: linear-gradient(
+            135deg,
+            rgba(30, 41, 59, 0.95) 0%,
+            rgba(15, 23, 42, 0.9) 100%
+        );
+        border-color: #334155;
+    }
+    .dark .fund-card:hover {
+        border-color: var(--brand-primary-600);
+        box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Fund Card Active State */
+    .fund-card-active {
+        border-color: var(--brand-primary-400) !important;
+        box-shadow:
+            0 0 0 3px
+                color-mix(in srgb, var(--brand-primary-500) 15%, transparent),
+            0 8px 24px -8px rgba(30, 58, 138, 0.2);
+    }
+    .dark .fund-card-active {
+        border-color: var(--brand-primary-500) !important;
+        box-shadow:
+            0 0 0 3px
+                color-mix(in srgb, var(--brand-primary-500) 20%, transparent),
+            0 8px 24px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Fund Card Progress Bar (background fill) */
+    .fund-card-progress {
+        @apply absolute inset-y-0 left-0 transition-[width] duration-500 ease-out;
+        background: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--brand-primary-500) 8%, transparent) 0%,
+            color-mix(in srgb, var(--brand-primary-500) 4%, transparent) 100%
+        );
+    }
+    .dark .fund-card-progress {
+        background: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--brand-primary-500) 15%, transparent) 0%,
+            color-mix(in srgb, var(--brand-primary-500) 8%, transparent) 100%
+        );
+    }
+
+    /* Fund Checkbox */
+    .fund-checkbox {
+        @apply w-6 h-6 rounded-lg flex items-center justify-center shrink-0
+           border-2 transition duration-200 cursor-pointer;
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+    .fund-checkbox:hover {
+        border-color: var(--brand-primary-400);
+        background: color-mix(
+            in srgb,
+            var(--brand-primary-50) 50%,
+            transparent
+        );
+    }
+    .dark .fund-checkbox {
+        border-color: #475569;
+        background: #1e293b;
+    }
+    .dark .fund-checkbox:hover {
+        border-color: var(--brand-primary-500);
+        background: color-mix(
+            in srgb,
+            var(--brand-primary-900) 30%,
+            transparent
+        );
+    }
+
+    /* Fund Checkbox Active */
+    .fund-checkbox-active {
+        border-color: var(--brand-primary-500) !important;
+        background: var(--brand-primary-500) !important;
+        color: white;
+        box-shadow: 0 2px 8px
+            color-mix(in srgb, var(--brand-primary-500) 40%, transparent);
+    }
+    .dark .fund-checkbox-active {
+        border-color: var(--brand-primary-400) !important;
+        background: var(--brand-primary-500) !important;
+        box-shadow: 0 2px 8px
+            color-mix(in srgb, var(--brand-primary-500) 30%, transparent);
+    }
+
+    /* Fund Badge Base */
+    .fund-badge {
+        @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide;
+    }
+
+    /* Fund Input Wrapper */
+    .fund-input-wrapper {
+        @apply relative;
+    }
+
+    /* Fund Input */
+    .fund-input {
+        @apply w-20 px-2 py-2 pr-7 text-right text-sm font-semibold rounded-lg border-2
+           transition duration-200 tabular-nums;
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #64748b;
+    }
+    .fund-input:focus {
+        @apply outline-hidden;
+        border-color: var(--brand-primary-400);
+        box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--brand-primary-500) 15%, transparent);
+        background: white;
+    }
+    .fund-input:disabled {
+        @apply cursor-not-allowed opacity-50;
+    }
+    .dark .fund-input {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+    .dark .fund-input:focus {
+        border-color: var(--brand-primary-500);
+        box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--brand-primary-500) 20%, transparent);
+        background: #0f172a;
+    }
+
+    /* Fund Input Active */
+    .fund-input-active {
+        border-color: var(--brand-primary-400);
+        background: white;
+        color: var(--brand-primary-700);
+    }
+    .dark .fund-input-active {
+        border-color: var(--brand-primary-500);
+        background: #0f172a;
+        color: var(--brand-primary-300);
+    }
+
+    /* Fund Input Suffix */
+    .fund-input-suffix {
+        @apply absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium pointer-events-none;
+        color: #94a3b8;
+    }
+    .dark .fund-input-suffix {
+        color: #64748b;
+    }
+
+    /* Fund Tip */
+    .fund-tip {
+        @apply p-4 rounded-xl border;
+        background: linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--brand-primary-50) 50%, transparent) 0%,
+            color-mix(in srgb, var(--brand-primary-100) 30%, transparent) 100%
+        );
+        border-color: color-mix(
+            in srgb,
+            var(--brand-primary-200) 50%,
+            transparent
+        );
+    }
+    .dark .fund-tip {
+        background: linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--brand-primary-900) 30%, transparent) 0%,
+            color-mix(in srgb, var(--brand-primary-950) 20%, transparent) 100%
+        );
+        border-color: color-mix(
+            in srgb,
+            var(--brand-primary-800) 30%,
+            transparent
+        );
+    }
+
+    /* Fund Tip Icon */
+    .fund-tip-icon {
+        @apply w-8 h-8 rounded-lg flex items-center justify-center shrink-0;
+        background: color-mix(
+            in srgb,
+            var(--brand-primary-500) 15%,
+            transparent
+        );
+        color: var(--brand-primary-600);
+    }
+    .dark .fund-tip-icon {
+        background: color-mix(
+            in srgb,
+            var(--brand-primary-500) 20%,
+            transparent
+        );
+        color: var(--brand-primary-400);
+    }
+
+    /* Allocation Progress Bar */
+    .allocation-progress-track {
+        @apply relative h-3 rounded-full overflow-hidden;
+        background: #e2e8f0;
+    }
+    .dark .allocation-progress-track {
+        background: #334155;
+    }
+
+    .allocation-progress-fill {
+        @apply absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out;
+    }
+
+    .allocation-progress-success {
+        background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+    .allocation-progress-error {
+        background: linear-gradient(90deg, #f43f5e 0%, #fb7185 100%);
+        box-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
+    }
+    .allocation-progress-pending {
+        background: linear-gradient(
+            90deg,
+            var(--brand-secondary-500) 0%,
+            var(--brand-secondary-400) 100%
+        );
+        box-shadow: 0 0 12px
+            color-mix(in srgb, var(--brand-secondary-500) 40%, transparent);
+    }
+
+    .allocation-progress-marker {
+        @apply absolute top-0 bottom-0 w-0.5;
+        right: 0;
+        background: #94a3b8;
+    }
+    .dark .allocation-progress-marker {
+        background: #64748b;
+    }
+
+    /* Section header */
+    .section-header {
+        font-family: var(--font-display);
+        @apply text-xl font-semibold tracking-tight;
+        color: var(--brand-primary-800);
+    }
+
+    /* Tab button active state */
+    .tab-button-active {
+        @apply border-primary-500 text-primary-600;
+        background-color: color-mix(
+            in srgb,
+            var(--brand-primary-50) 50%,
+            transparent
+        );
+    }
+    .dark .tab-button-active {
+        @apply border-primary-400 text-primary-400;
+        background-color: color-mix(
+            in srgb,
+            var(--brand-primary-900) 20%,
+            transparent
+        );
+    }
+
+    .badge-premium {
+        @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium;
+        background: linear-gradient(
+            135deg,
+            var(--brand-secondary-100) 0%,
+            var(--brand-secondary-50) 100%
+        );
+        color: var(--brand-secondary-700);
+        border: 1px solid var(--brand-secondary-200);
+    }
+}
+
+/* ==============================================
+   FUND BADGE COLORS (Outside @layer for higher specificity)
+   ============================================== */
+
+.fund-badge-primary {
+    background: color-mix(in srgb, var(--brand-primary-100) 70%, transparent);
+    color: var(--brand-primary-700);
+}
+.dark .fund-badge-primary {
+    background: color-mix(in srgb, var(--brand-primary-900) 50%, transparent);
+    color: var(--brand-primary-300);
+}
+
+.fund-badge-indigo {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+.dark .fund-badge-indigo {
+    background-color: rgba(67, 56, 202, 0.25);
+    color: #a5b4fc;
+}
+
+.fund-badge-cyan {
+    background-color: #cffafe;
+    color: #0e7490;
+}
+.dark .fund-badge-cyan {
+    background-color: rgba(14, 116, 144, 0.25);
+    color: #67e8f9;
+}
+
+.fund-badge-violet {
+    background-color: #ede9fe;
+    color: #6d28d9;
+}
+.dark .fund-badge-violet {
+    background-color: rgba(109, 40, 217, 0.25);
+    color: #c4b5fd;
+}
+
+.fund-badge-slate {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+.dark .fund-badge-slate {
+    background-color: rgba(71, 85, 105, 0.4);
+    color: #cbd5e1;
+}
+
+.fund-badge-blue {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+.dark .fund-badge-blue {
+    background-color: rgba(29, 78, 216, 0.25);
+    color: #93c5fd;
+}
+
+.fund-badge-teal {
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+.dark .fund-badge-teal {
+    background-color: rgba(13, 148, 136, 0.25);
+    color: #5eead4;
+}
+
+.fund-badge-emerald {
+    background-color: #d1fae5;
+    color: #047857;
+}
+.dark .fund-badge-emerald {
+    background-color: rgba(6, 78, 59, 0.25);
+    color: #34d399;
+}
+
+.fund-badge-purple {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+}
+.dark .fund-badge-purple {
+    background-color: rgba(126, 34, 206, 0.25);
+    color: #d8b4fe;
+}
+
+/* Fund Badge - Risk Levels */
+.fund-badge-risk-emerald {
+    background-color: #d1fae5;
+    color: #047857;
+}
+.dark .fund-badge-risk-emerald {
+    background-color: rgba(6, 78, 59, 0.3);
+    color: #34d399;
+}
+
+.fund-badge-risk-amber {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+.dark .fund-badge-risk-amber {
+    background-color: rgba(120, 53, 15, 0.3);
+    color: #fbbf24;
+}
+
+.fund-badge-risk-rose {
+    background-color: #ffe4e6;
+    color: #be123c;
+}
+.dark .fund-badge-risk-rose {
+    background-color: rgba(136, 19, 55, 0.3);
+    color: #fb7185;
+}
+
+/* ==============================================
+   SELECT DROPDOWN ICONS
+   ============================================== */
+
+.select-base {
+    background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+}
+
+.dark .select-base {
+    background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E');
+}
+
+.select-base option {
+    background-color: white;
+    color: #334155;
+}
+
+.dark .select-base option {
+    background-color: #1e293b;
+    color: #e2e8f0;
+}
+
+.select-sm {
+    background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 0.875rem;
+}
+
+.dark .select-sm {
+    background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E');
+}
+
+/* ==============================================
+   INPUT FOCUS RING COLORS
+   ============================================== */
+
+.input-base:focus,
+.input-sm:focus,
+.input-lg:focus,
+.select-base:focus,
+.select-sm:focus,
+.textarea-base:focus {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 30%,
+        transparent
+    );
+}
+
+.dark .input-base:focus,
+.dark .input-sm:focus,
+.dark .input-lg:focus,
+.dark .select-base:focus,
+.dark .select-sm:focus,
+.dark .textarea-base:focus {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 30%,
+        transparent
+    );
+}
+
+.input-error:focus {
+    --tw-ring-color: color-mix(in srgb, #f43f5e 30%, transparent);
+}
+
+.dark .input-error:focus {
+    --tw-ring-color: color-mix(in srgb, #fb7185 30%, transparent);
+}
+
+/* Enhanced input focus effects */
+.input-base:focus,
+.input-sm:focus,
+.input-lg:focus,
+.select-base:focus,
+.select-sm:focus,
+.textarea-base:focus {
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--brand-primary-500) 15%, transparent),
+        0 1px 2px rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+}
+
+.dark .input-base:focus,
+.dark .input-sm:focus,
+.dark .input-lg:focus,
+.dark .select-base:focus,
+.dark .select-sm:focus,
+.dark .textarea-base:focus {
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--brand-primary-400) 20%, transparent),
+        0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Hover state for inputs */
+.input-base:hover:not(:focus):not(:disabled),
+.input-sm:hover:not(:focus):not(:disabled),
+.input-lg:hover:not(:focus):not(:disabled),
+.select-base:hover:not(:focus):not(:disabled),
+.select-sm:hover:not(:focus):not(:disabled),
+.textarea-base:hover:not(:focus):not(:disabled) {
+    border-color: var(--brand-primary-300);
+}
+
+.dark .input-base:hover:not(:focus):not(:disabled),
+.dark .input-sm:hover:not(:focus):not(:disabled),
+.dark .input-lg:hover:not(:focus):not(:disabled),
+.dark .select-base:hover:not(:focus):not(:disabled),
+.dark .select-sm:hover:not(:focus):not(:disabled),
+.dark .textarea-base:hover:not(:focus):not(:disabled) {
+    border-color: var(--brand-primary-600);
+}
+
+/* ==============================================
+   EDITABLE FIELD HIGHLIGHT ANIMATION
+   Used to draw attention to editable fields in edit mode
+   ============================================== */
+
+@keyframes field-highlight-blink {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    25%,
+    75% {
+        box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--brand-primary-500) 40%, transparent);
+    }
+    50% {
+        box-shadow: 0 0 0 4px
+            color-mix(in srgb, var(--brand-primary-500) 60%, transparent);
+    }
+}
+
+.field-highlight-blink {
+    animation: field-highlight-blink 1.5s ease-in-out 2;
+}
+
+.dark .field-highlight-blink {
+    animation: field-highlight-blink 1.5s ease-in-out 2;
+}
+
+@keyframes field-highlight-blink-dark {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    25%,
+    75% {
+        box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--brand-primary-400) 40%, transparent);
+    }
+    50% {
+        box-shadow: 0 0 0 4px
+            color-mix(in srgb, var(--brand-primary-400) 60%, transparent);
+    }
+}
+
+/* ==============================================
+   INPUT ICON STYLES
+   Ensure icons inside input containers stay visible
+   ============================================== */
+
+/* Icons inside relative input containers */
+.relative > svg.absolute {
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Prevent input transform from affecting icon visibility */
+.input-base,
+.input-sm,
+.input-lg,
+.select-base,
+.select-sm,
+.textarea-base {
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure parent container maintains stacking context */
+.relative:has(.input-base, .input-sm, .input-lg, .select-base, .select-sm) {
+    isolation: isolate;
+}
+
+/* ==============================================
+   DARK MODE TRANSITION
+   ============================================== */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    animation: fade-out 0.25s ease-out forwards;
+}
+
+::view-transition-new(root) {
+    animation: fade-in 0.25s ease-out forwards;
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ==============================================
+   SCROLLBAR - Primary color theme
+   ============================================== */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--brand-primary-100);
+    border-radius: 5px;
+}
+
+/* Main page scrollbar track is transparent to avoid visible line when no scroll */
+html::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        180deg,
+        var(--brand-primary-300) 0%,
+        var(--brand-primary-400) 100%
+    );
+    border-radius: 5px;
+    border: 2px solid var(--brand-primary-100);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+        180deg,
+        var(--brand-primary-400) 0%,
+        var(--brand-primary-500) 100%
+    );
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--brand-primary-100);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-primary-300) var(--brand-primary-100);
+}
+
+/* Dark mode scrollbar - html element track is transparent to avoid visible line when no scroll */
+html.dark::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Dark mode scrollbar - inner elements get visible track */
+.dark ::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+html.dark::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #475569 0%, #64748b 100%);
+    border: 2px solid #1e293b;
+}
+
+html.dark::-webkit-scrollbar-thumb:hover,
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #64748b 0%, #94a3b8 100%);
+}
+
+html.dark::-webkit-scrollbar-corner,
+.dark ::-webkit-scrollbar-corner {
+    background: #1e293b;
+}
+
+html.dark,
+.dark * {
+    scrollbar-color: #475569 #1e293b;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-thin {
+    scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* ==============================================
+   ANIMATIONS
+   ============================================== */
+
+@keyframes slide-in-from-right {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes slide-in-from-left {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes check-scale {
+    0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(0deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes ring-expand {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes float-up {
+    0% {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        max-height: 500px;
+    }
+}
+
+@keyframes policy-shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes pulse-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(34, 197, 94, 0.5);
+    }
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+@keyframes fade-in-up {
+    0% {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes loadingBar {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes tooltipIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Modal animations - proper CSS animation pattern (no JS timing hacks needed) */
+@keyframes modalBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalContentIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(1rem);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+
+/* CLS-safe fade animation - opacity only, no transform/layout shift */
+.animate-fade-in-stable {
+    animation: fade-in 0.4s ease-out backwards;
+}
+
+.animate-modal-backdrop {
+    animation: modalBackdropIn 0.3s ease-out forwards;
+}
+
+.animate-modal-content {
+    animation: modalContentIn 0.3s ease-out forwards;
+}
+
+.animate-fade-in-scale {
+    animation: fadeInScale 0.3s ease-out forwards;
+}
+
+.animate-tooltip-in {
+    animation: tooltipIn 0.15s ease-out forwards;
+}
+
+.animate-slide-in {
+    animation: slideInLeft 0.4s ease-out forwards;
+}
+
+.animate-slide-in-right {
+    animation: slide-in-from-right 0.3s ease-out forwards;
+}
+
+.animate-slide-in-left {
+    animation: slide-in-from-left 0.3s ease-out forwards;
+}
+
+.animate-shimmer {
+    background: linear-gradient(
+        90deg,
+        var(--brand-primary-100) 25%,
+        var(--brand-primary-50) 50%,
+        var(--brand-primary-100) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+.animate-check {
+    animation: check-scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-ring {
+    animation: ring-expand 1s ease-out forwards;
+}
+
+.animate-slide-down {
+    animation: slideDown 0.3s ease-out forwards;
+    overflow: hidden;
+}
+
+.animate-float {
+    animation: float-up 0.6s ease-out forwards;
+}
+
+.animate-policy-shimmer {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    background-size: 200% 100%;
+    animation: policy-shimmer 2s infinite;
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.6s ease-out forwards;
+}
+
+.animate-loading-bar {
+    animation: loadingBar 1.5s ease-in-out infinite;
+}
+
+.animate-delay-1 {
+    animation-delay: 50ms;
+}
+.animate-delay-2 {
+    animation-delay: 100ms;
+}
+.animate-delay-3 {
+    animation-delay: 150ms;
+}
+.animate-delay-4 {
+    animation-delay: 200ms;
+}
+.animate-delay-5 {
+    animation-delay: 250ms;
+}
+.animate-delay-6 {
+    animation-delay: 300ms;
+}
+
+/* ================================================
+   FEEDBACK MODAL ANIMATIONS - Premium fintech style
+   ================================================ */
+
+/* Staggered content entrance */
+@keyframes staggerIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-stagger-in {
+    animation: staggerIn 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+/* Icon entrance with scale and bounce */
+@keyframes iconEntrance {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-10deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.1) rotate(3deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+/* Icon pop for the inner icon */
+@keyframes iconPop {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    60% {
+        transform: scale(1.2);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-icon-pop {
+    animation: iconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards;
+    opacity: 0;
+}
+
+/* Subtle shake for error state */
+@keyframes shakeSubtle {
+    0%,
+    100% {
+        transform: translateX(0) rotate(0deg);
+    }
+    20% {
+        transform: translateX(-3px) rotate(-1deg);
+    }
+    40% {
+        transform: translateX(3px) rotate(1deg);
+    }
+    60% {
+        transform: translateX(-2px) rotate(-0.5deg);
+    }
+    80% {
+        transform: translateX(2px) rotate(0.5deg);
+    }
+}
+
+.animate-shake-subtle {
+    animation: shakeSubtle 0.5s ease-in-out;
+}
+
+/* Floating particles */
+@keyframes floatParticle {
+    0%,
+    100% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0.6;
+    }
+    25% {
+        transform: translateY(-15px) translateX(5px) scale(1.1);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translateY(-25px) translateX(-5px) scale(0.9);
+        opacity: 0.4;
+    }
+    75% {
+        transform: translateY(-10px) translateX(8px) scale(1.05);
+        opacity: 0.7;
+    }
+}
+
+.animate-float-particle {
+    animation: floatParticle 3s ease-in-out infinite;
+}
+
+/* Confetti burst for success */
+@keyframes confettiBurst {
+    0% {
+        transform: translate(0, 0) scale(0) rotate(0deg);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        transform: translate(var(--confetti-x, 30px), var(--confetti-y, -50px))
+            scale(0) rotate(var(--confetti-r, 360deg));
+        opacity: 0;
+    }
+}
+
+.animate-confetti-burst {
+    --confetti-x: calc((var(--random, 0.5) - 0.5) * 100px);
+    --confetti-y: calc(-30px - var(--random, 0.5) * 40px);
+    --confetti-r: calc(var(--random, 0.5) * 720deg);
+    animation: confettiBurst 1.5s ease-out forwards;
+}
+
+/* Shimmer move for icon highlight */
+@keyframes shimmerMove {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(200%);
+    }
+}
+
+[dir='rtl'] .animate-slide-in {
+    animation-name: slideInRight;
+}
+
+/* ==============================================
+   UTILITY CLASSES
+   ============================================== */
+
+.glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.dark .glass {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    box-shadow:
+        0 4px 30px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.glass-card {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.9) 0%,
+        rgba(255, 255, 255, 0.7) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .glass-card {
+    background: linear-gradient(
+        135deg,
+        rgba(30, 41, 59, 0.8) 0%,
+        rgba(15, 23, 42, 0.6) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.text-gradient {
+    background: linear-gradient(
+        135deg,
+        var(--brand-primary-700) 0%,
+        var(--brand-primary-500) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.card-hover {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+/* ==============================================
+   BACKGROUND WITH OPACITY
+   ============================================== */
+
+.bg-primary-50-50 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-50) 50%,
+        transparent
+    );
+}
+.bg-primary-50-70 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-50) 70%,
+        transparent
+    );
+}
+.bg-primary-50-80 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-50) 80%,
+        transparent
+    );
+}
+.bg-primary-100-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-100) 30%,
+        transparent
+    );
+}
+.bg-primary-300-10 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-300) 10%,
+        transparent
+    );
+}
+.bg-primary-300-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-300) 20%,
+        transparent
+    );
+}
+.bg-primary-400-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 20%,
+        transparent
+    );
+}
+.bg-primary-400-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 30%,
+        transparent
+    );
+}
+.bg-primary-500-5 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 5%,
+        transparent
+    );
+}
+.bg-primary-500-10 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 10%,
+        transparent
+    );
+}
+.bg-primary-500-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 20%,
+        transparent
+    );
+}
+.bg-primary-500-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 30%,
+        transparent
+    );
+}
+.bg-primary-800-40 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-800) 40%,
+        transparent
+    );
+}
+.bg-primary-800-50 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-800) 50%,
+        transparent
+    );
+}
+.bg-primary-900-10 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 10%,
+        transparent
+    );
+}
+.bg-primary-900-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 20%,
+        transparent
+    );
+}
+.bg-primary-900-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 30%,
+        transparent
+    );
+}
+.bg-primary-900-40 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 40%,
+        transparent
+    );
+}
+.bg-primary-900-50 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 50%,
+        transparent
+    );
+}
+
+.bg-primary-200-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-primary-200) 30%,
+        transparent
+    );
+}
+.bg-secondary-50-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-50) 30%,
+        transparent
+    );
+}
+.bg-secondary-50-50 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-50) 50%,
+        transparent
+    );
+}
+.bg-secondary-400-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-400) 20%,
+        transparent
+    );
+}
+.bg-secondary-400-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-400) 30%,
+        transparent
+    );
+}
+.bg-secondary-500-10 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 10%,
+        transparent
+    );
+}
+.bg-secondary-800-40 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-800) 40%,
+        transparent
+    );
+}
+.bg-secondary-900-20 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-900) 20%,
+        transparent
+    );
+}
+.bg-secondary-900-30 {
+    background-color: color-mix(
+        in srgb,
+        var(--brand-secondary-900) 30%,
+        transparent
+    );
+}
+
+/* Border with opacity */
+.border-primary-100-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-100) 50%, transparent);
+}
+.border-primary-100-80 {
+    border-color: color-mix(in srgb, var(--brand-primary-100) 80%, transparent);
+}
+.border-primary-200-40 {
+    border-color: color-mix(in srgb, var(--brand-primary-200) 40%, transparent);
+}
+.border-primary-400-30 {
+    border-color: color-mix(in srgb, var(--brand-primary-400) 30%, transparent);
+}
+.border-primary-200-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-200) 50%, transparent);
+}
+.border-primary-200-60 {
+    border-color: color-mix(in srgb, var(--brand-primary-200) 60%, transparent);
+}
+.border-primary-300-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-300) 50%, transparent);
+}
+.border-primary-300-60 {
+    border-color: color-mix(in srgb, var(--brand-primary-300) 60%, transparent);
+}
+.border-primary-500-20 {
+    border-color: color-mix(in srgb, var(--brand-primary-500) 20%, transparent);
+}
+.border-primary-500-30 {
+    border-color: color-mix(in srgb, var(--brand-primary-500) 30%, transparent);
+}
+.border-primary-500-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-500) 50%, transparent);
+}
+.border-primary-600-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-600) 50%, transparent);
+}
+.border-primary-700-30 {
+    border-color: color-mix(in srgb, var(--brand-primary-700) 30%, transparent);
+}
+.border-primary-700-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-700) 50%, transparent);
+}
+.border-primary-700-60 {
+    border-color: color-mix(in srgb, var(--brand-primary-700) 60%, transparent);
+}
+.border-primary-800-50 {
+    border-color: color-mix(in srgb, var(--brand-primary-800) 50%, transparent);
+}
+
+.border-secondary-100-50 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-100) 50%,
+        transparent
+    );
+}
+.border-secondary-200-50 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-200) 50%,
+        transparent
+    );
+}
+.border-secondary-200-60 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-200) 60%,
+        transparent
+    );
+}
+.border-secondary-400-60 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-400) 60%,
+        transparent
+    );
+}
+.border-secondary-700-40 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-700) 40%,
+        transparent
+    );
+}
+.border-secondary-800-50 {
+    border-color: color-mix(
+        in srgb,
+        var(--brand-secondary-800) 50%,
+        transparent
+    );
+}
+
+/* Ring with opacity */
+.ring-primary-100-30 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-100) 30%,
+        transparent
+    );
+}
+.ring-primary-200-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-200) 50%,
+        transparent
+    );
+}
+.ring-primary-200-60 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-200) 60%,
+        transparent
+    );
+}
+.ring-primary-300-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-300) 50%,
+        transparent
+    );
+}
+.ring-primary-400-10 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 10%,
+        transparent
+    );
+}
+.ring-primary-400-20 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 20%,
+        transparent
+    );
+}
+.ring-primary-400-30 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 30%,
+        transparent
+    );
+}
+.ring-primary-400-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 50%,
+        transparent
+    );
+}
+.ring-primary-500-10 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 10%,
+        transparent
+    );
+}
+.ring-primary-500-20 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 20%,
+        transparent
+    );
+}
+.ring-primary-500-30 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 30%,
+        transparent
+    );
+}
+.ring-primary-500-40 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 40%,
+        transparent
+    );
+}
+.ring-primary-500-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 50%,
+        transparent
+    );
+}
+.ring-primary-900-30 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 30%,
+        transparent
+    );
+}
+.ring-secondary-200-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-secondary-200) 50%,
+        transparent
+    );
+}
+.ring-secondary-500-30 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 30%,
+        transparent
+    );
+}
+.ring-secondary-500-50 {
+    --tw-ring-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 50%,
+        transparent
+    );
+}
+
+/* Shadow with opacity */
+.shadow-primary-100-50 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-100) 50%,
+        transparent
+    );
+}
+.shadow-primary-200-4 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-200) 4%,
+        transparent
+    );
+}
+.shadow-primary-300-3 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-300) 3%,
+        transparent
+    );
+}
+.shadow-primary-400-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-400) 20%,
+        transparent
+    );
+}
+.shadow-primary-500-5 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 5%,
+        transparent
+    );
+}
+.shadow-primary-500-10 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 10%,
+        transparent
+    );
+}
+.shadow-primary-500-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 20%,
+        transparent
+    );
+}
+.shadow-primary-500-25 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 25%,
+        transparent
+    );
+}
+.shadow-primary-500-30 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 30%,
+        transparent
+    );
+}
+.shadow-primary-500-40 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 40%,
+        transparent
+    );
+}
+.shadow-primary-500-50 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-500) 50%,
+        transparent
+    );
+}
+.shadow-primary-600-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-600) 20%,
+        transparent
+    );
+}
+.shadow-primary-600-25 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-600) 25%,
+        transparent
+    );
+}
+.shadow-primary-600-30 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-600) 30%,
+        transparent
+    );
+}
+.shadow-primary-900-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 20%,
+        transparent
+    );
+}
+.shadow-primary-900-30 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-primary-900) 30%,
+        transparent
+    );
+}
+
+.shadow-secondary-500-10 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 10%,
+        transparent
+    );
+}
+.shadow-secondary-500-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 20%,
+        transparent
+    );
+}
+.shadow-secondary-500-25 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 25%,
+        transparent
+    );
+}
+.shadow-secondary-500-30 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-500) 30%,
+        transparent
+    );
+}
+.shadow-secondary-600-20 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-600) 20%,
+        transparent
+    );
+}
+.shadow-secondary-900-30 {
+    --tw-shadow-color: color-mix(
+        in srgb,
+        var(--brand-secondary-900) 30%,
+        transparent
+    );
+}
+
+/* Gradient from with opacity */
+.from-primary-50-30 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-50) 30%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-50-50 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-50) 50%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-50-60 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-50) 60%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-50-80 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-50) 80%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-200-30 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-200) 30%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-400-10 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-400) 10%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-400-20 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-400) 20%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-400-30 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-400) 30%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-5 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 5%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-10 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 10%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-15 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 15%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-20 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 20%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-30 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 30%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-primary-500-80 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-primary-500) 80%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-200-20 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-200) 20%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-300-20 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-300) 20%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-400-10 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-400) 10%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-400-20 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-400) 20%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-50-80 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-50) 80%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+.from-secondary-500-10 {
+    --tw-gradient-from: color-mix(
+            in srgb,
+            var(--brand-secondary-500) 10%,
+            transparent
+        )
+        var(--tw-gradient-from-position);
+}
+
+/* Gradient to with opacity */
+.to-primary-25-40 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-25, var(--brand-primary-50)) 40%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-50-30 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-50) 30%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-50-50 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-50) 50%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-100-50 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-100) 50%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-100-80 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-100) 80%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-300-10 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-300) 10%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-400-5 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-400) 5%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-500-30 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-500) 30%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-500-60 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-500) 60%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-500-80 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-500) 80%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-600-5 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-600) 5%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-600-10 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-600) 10%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-600-20 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-600) 20%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-primary-700-30 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-primary-700) 30%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-secondary-50-30 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-secondary-50) 30%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-secondary-100-50 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-secondary-100) 50%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-secondary-400-20 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-secondary-400) 20%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-secondary-600-5 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-secondary-600) 5%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+.to-secondary-600-10 {
+    --tw-gradient-to: color-mix(
+            in srgb,
+            var(--brand-secondary-600) 10%,
+            transparent
+        )
+        var(--tw-gradient-to-position);
+}
+
+/* Gradient via with opacity */
+.via-primary-100-50 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-100) 50%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-300-50 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-300) 50%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-400-5 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-400) 5%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-400-40 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-400) 40%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-400-50 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-400) 50%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-400-60 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-400) 60%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-500-5 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-500) 5%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-primary-500-50 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-primary-500) 50%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-secondary-400-40 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-secondary-400) 40%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+.via-secondary-500-5 {
+    --tw-gradient-via: color-mix(
+            in srgb,
+            var(--brand-secondary-500) 5%,
+            transparent
+        )
+        var(--tw-gradient-via-position);
+}
+
+/* Text with opacity */
+.text-primary-100-80 {
+    color: color-mix(in srgb, var(--brand-primary-100) 80%, transparent);
+}
+.text-primary-200-80 {
+    color: color-mix(in srgb, var(--brand-primary-200) 80%, transparent);
+}
+.text-primary-400-50 {
+    color: color-mix(in srgb, var(--brand-primary-400) 50%, transparent);
+}
+.text-primary-500-50 {
+    color: color-mix(in srgb, var(--brand-primary-500) 50%, transparent);
+}
+.text-primary-600-70 {
+    color: color-mix(in srgb, var(--brand-primary-600) 70%, transparent);
+}
+.text-primary-400-70 {
+    color: color-mix(in srgb, var(--brand-primary-400) 70%, transparent);
+}
+
+.dark .dark-text-primary-400-70 {
+    color: color-mix(in srgb, var(--brand-primary-400) 70%, transparent);
+}
+.dark .dark-text-primary-500-50 {
+    color: color-mix(in srgb, var(--brand-primary-500) 50%, transparent);
+}
+
+.text-secondary-400-50 {
+    color: color-mix(in srgb, var(--brand-secondary-400) 50%, transparent);
+}
+.text-secondary-500-50 {
+    color: color-mix(in srgb, var(--brand-secondary-500) 50%, transparent);
+}
+.dark .dark-text-secondary-500-50 {
+    color: color-mix(in srgb, var(--brand-secondary-500) 50%, transparent);
+}
+
+/* ==============================================
+   RTL SUPPORT
+   ============================================== */
+
+[dir='rtl'] {
+    direction: rtl;
+}
+
+[dir='rtl'] .rtl-flip {
+    transform: scaleX(-1);
+}
+
+/* ==============================================
+   ACCESSIBILITY
+   ============================================== */
+
+/* Link styles for accessibility - visible underlines (only for inline text links) */
+.link {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: text-decoration-color 0.15s ease;
+}
+
+.link:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* Link variants */
+.link-primary {
+    @apply text-primary-600 dark:text-primary-400;
+    text-decoration-color: var(--brand-primary-300);
+}
+.link-primary:hover {
+    text-decoration-color: var(--brand-primary-500);
+}
+.dark .link-primary {
+    text-decoration-color: var(--brand-primary-600);
+}
+.dark .link-primary:hover {
+    text-decoration-color: var(--brand-primary-400);
+}
+
+.link-subtle {
+    @apply text-slate-600 dark:text-slate-400;
+    text-decoration-color: transparent;
+}
+.link-subtle:hover {
+    text-decoration-color: currentColor;
+}
+
+/* No underline utility */
+.no-underline {
+    text-decoration: none !important;
+}
+
+/* Skip link for screen readers */
+.skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100];
+    @apply focus:px-4 focus:py-2 focus:rounded-lg;
+    @apply focus:bg-primary-600 focus:text-white focus:font-medium;
+    @apply focus:shadow-lg focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-primary-600;
+}
+
+/* Focus visible styles — skip form elements that handle their own focus styling */
+:focus-visible:not(input):not(textarea):not(select) {
+    @apply outline-hidden ring-2 ring-primary-500 ring-offset-2;
+}
+
+.dark :focus-visible:not(input):not(textarea):not(select) {
+    @apply ring-primary-400 ring-offset-slate-900;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .link,
+    a[href] {
+        text-decoration-thickness: 2px !important;
+    }
+
+    :focus-visible {
+        outline: 3px solid currentColor !important;
+        outline-offset: 2px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.01ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Misc */
+.add-comment-overlay {
+    margin-top: 0px !important;
+}
+
+/* ==============================================
+   3D CARD FLIP UTILITIES (Content Studio)
+   ============================================== */
+
+.perspective-1000 {
+    perspective: 1000px;
+}
+
+.transform-style-3d {
+    transform-style: preserve-3d;
+}
+
+.backface-hidden {
+    backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+    transform: rotateY(180deg);
+}

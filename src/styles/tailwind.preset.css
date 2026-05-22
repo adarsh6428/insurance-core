@@ -1,0 +1,98 @@
+/* ==============================================
+   Shared Tailwind CSS Preset for InsuranceCoreApp
+   Migrated from tailwind.preset.js for Tailwind v4
+   ============================================== */
+
+@theme {
+    /* Spacing */
+    --spacing-cell: var(--ui-table-cell-padding);
+    --spacing-row-h: var(--ui-table-row-height);
+    --spacing-target: var(--ui-click-target-min, 40px);
+
+    /* Font sizes — 2xs/3xs moved to index.css @theme with correct --text-* namespace */
+    --text-ui: var(--ui-font-size-base, 16px);
+
+    /* Transition/Animation durations */
+    --transition-duration-ui: var(--ui-transition-duration, 200ms);
+    --animate-duration-ui: var(--ui-animation-duration, 300ms);
+
+    /* Animations */
+    --animate-blink: blink 1s ease-in-out infinite;
+    --animate-bounce: bounce 1s infinite;
+    --animate-fade-in: fade-in 0.3s ease-out;
+    --animate-fade-in-up: fade-in-up 0.4s ease-out both;
+    --animate-fill-bar: fill-bar 0.8s ease-out both;
+}
+
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes bounce {
+    0%,
+    100% {
+        transform: translateY(-25%);
+        animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+    50% {
+        transform: translateY(0);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes summaryPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes fill-bar {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}

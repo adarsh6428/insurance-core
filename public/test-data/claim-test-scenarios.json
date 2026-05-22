@@ -1,0 +1,234 @@
+{
+	"info": {
+		"_postman_id": "claims-acc-test-001",
+		"name": "Claims Accounting Rules - Test Scenarios",
+		"description": "Test scenarios for claims accounting rules. Transaction codes: CLM01-CLM14. Keywords: CLAIMTYPE, RESERVECHANGE, PAYEETYPE, RECOVERYTYPE, SALVAGETYPE.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{"key": "baseUrl", "value": "http://15.207.48.230:45900"},
+		{"key": "claimid", "value": "CLM000000001"},
+		{"key": "policyid", "value": "POL000000001"},
+		{"key": "companycode", "value": "KIWI"},
+		{"key": "regcode", "value": "KIWI"},
+		{"key": "currencycode", "value": "INR"}
+	],
+	"item": [
+		{
+			"name": "1. Claim Intimation - CLINT (CLM01)",
+			"item": [
+				{
+					"name": "1.1 SCNR01 - Indemnity Reserve Creation",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"CLAIMTYPE\": \"INDEMNITY\",\n        \"CLAIMRESERVEAMOUNT\": 100000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "1.2 SCNR02 - Expense Reserve Creation",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"CLAIMTYPE\": \"EXPENSE\",\n        \"CLAIMEXPRESERVEAMOUNT\": 50000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Estimated Loss Update - CLELU (CLM03)",
+			"item": [
+				{
+					"name": "2.1 SCNR01 - Reserve Increase",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM03\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"INCREASE\",\n        \"CLAIMRESERVECHANGEAMOUNT\": 25000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "2.2 SCNR02 - Reserve Decrease",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM03\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"DECREASE\",\n        \"CLAIMRESERVECHANGEAMOUNT\": 15000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Expense Amount Update - CLEAU (CLM04)",
+			"item": [
+				{
+					"name": "3.1 SCNR01 - Expense Reserve Increase",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"INCREASE\",\n        \"CLAIMEXPRESERVECHANGEAMOUNT\": 10000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "3.2 SCNR02 - Expense Reserve Decrease",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"DECREASE\",\n        \"CLAIMEXPRESERVECHANGEAMOUNT\": 50000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Claim Bill Payment - CLBPY (CLM06)",
+			"item": [
+				{
+					"name": "4.1 SCNR01 - Payment to Insured",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM06\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"INSD\",\n        \"CLAIMPAIDAMOUNT\": 50000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "4.2 SCNR02 - Part Payment to Insured",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM06\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"INSD\",\n        \"CLAIMPAIDAMOUNT\": 5000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "4.3 SCNR02 - Payment to Workshop (with GST)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM06\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"WKSP\",\n        \"CLAIMPAIDAMOUNT\": 50000,\n        \"CLAIMPAIDGSTAMOUNT\": 9000,\n        \"CLAIMPAIDTOTALAMOUNT\": 59000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Claim Expense Payment - CLEPY (CLM07)",
+			"item": [
+				{
+					"name": "5.1 SCNR01 - Surveyor Payment (GST + TDS)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM07\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"SRVY\",\n        \"CLAIMEXPAMOUNT\": 10000,\n        \"CLAIMEXPGSTAMOUNT\": 1800,\n        \"CLAIMEXPTDSAMOUNT\": 1000,\n        \"CLAIMEXPTOTALAMOUNT\": 10800\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "5.2 SCNR02 - Legal Fee (with GST Rev Chg)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM07\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"LEGL\",\n        \"LEGALFEEAMOUNT\": 5000,\n        \"GSTREVERSECHGAMOUNT\": 900\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "5.3 SCNR03 - Professional Fee (GST + TDS)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM07\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"PROF\",\n        \"PROFFEEAMOUNT\": 10000,\n        \"PROFFEEGSTAMOUNT\": 1800,\n        \"PROFFEETDSAMOUNT\": 1000,\n        \"PROFFEETOTALAMOUNT\": 10800\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "5.4 SCNR04 - Investigator Fee (GST + TDS)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM07\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"PAYEETYPE\": \"INVS\",\n        \"INVFEEAMOUNT\": 8000,\n        \"INVFEEGSTAMOUNT\": 1440,\n        \"INVFEETDSAMOUNT\": 800,\n        \"INVFEETOTALAMOUNT\": 8640\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Claim Rejection - CLREJ (CLM09)",
+			"item": [
+				{
+					"name": "6.1 SCNR01 - Claim Rejection (direct)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM09\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"CLAIMEXPRESERVEAMOUNT\": 100000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Claim Closure - CLCLS (CLM10)",
+			"item": [
+				{
+					"name": "7.1 SCNR01 - Claim Closure (direct)",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM10\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"CLAIMEXPRESERVEAMOUNT\": 50000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Claim Recovery - CLRCV (CLM12)",
+			"item": [
+				{
+					"name": "8.1 SCNR01 - Recovery from Third Party",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM12\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RECOVERYTYPE\": \"THIRDPARTY\",\n        \"CLAIMRECOVERYAMOUNT\": 25000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "8.2 SCNR02 - Recovery from Insured",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM12\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RECOVERYTYPE\": \"INSURED\",\n        \"CLAIMRECOVERYAMOUNT\": 15000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				},
+				{
+					"name": "8.3 SCNR03 - Subrogation Recovery",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM12\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RECOVERYTYPE\": \"SUBROGATION\",\n        \"CLAIMRECOVERYAMOUNT\": 50000\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		},
+		{
+			"name": "9. Salvage - CLSRV (CLM14)",
+			"item": [
+				{
+					"name": "9.1 SCNR01 - Salvage Recovery",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}, {"key": "RegCode", "value": "{{regcode}}"}],
+						"body": {"mode": "raw", "raw": "{\n    \"transactioncode\": \"CLM14\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"SALVAGEAMOUNT\": 20000,\n        \"SALVAGESALEGSTAMOUNT\": 3600,\n        \"SALVAGESALETOTALAMOUNT\": 23600\n    }\n}"},
+						"url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries"
+					}
+				}
+			]
+		}
+	]
+}

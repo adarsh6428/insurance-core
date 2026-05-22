@@ -1,0 +1,467 @@
+{
+    "info": {
+        "_postman_id": "ri-acc-test-001",
+        "name": "RI Accounting Rules - Test Scenarios",
+        "description": "Test scenarios for reinsurance accounting rules. Transaction codes: REIN01-REIN08. Groups: RIPCD, RICBK, RIINT, RICLA, RICLU, RIPST. Keywords: TREATYTYPE, ISLONGTERMPOLICY, ISUPFRONTPAYMENT, ISGSTEXEMPTED, RESERVECHANGE, ISWITHHELD.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://15.207.48.230:45900" },
+        { "key": "policyid", "value": "POL000000001" },
+        { "key": "treatyid", "value": "TRT000000001" },
+        { "key": "claimid", "value": "CLM000000001" },
+        { "key": "companycode", "value": "KIWI" },
+        { "key": "regcode", "value": "KIWI" },
+        { "key": "currencycode", "value": "INR" }
+    ],
+    "item": [
+        {
+            "name": "1. RI Premium Ceded - RIPCD (REIN01)",
+            "item": [
+                {
+                    "name": "1.1 SCNR01 - Obligatory (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 160,\n        \"CGST\": 14.40,\n        \"SGST\": 14.40,\n        \"IGST\": 0,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Ceded - Obligatory 160 | DR CGST 14.40 | DR SGST 14.40 | CR RI Payable 188.80 (intra-state)"
+                    }
+                },
+                {
+                    "name": "1.2 SCNR02 - Quota Share (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"QUOTASHARE\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 160,\n        \"CGST\": 0,\n        \"SGST\": 0,\n        \"IGST\": 28.80,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Ceded - Quota 160 | DR IGST 28.80 | CR RI Payable 188.80 (inter-state)"
+                    }
+                },
+                {
+                    "name": "1.3 SCNR03 - Surplus (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"SURPLUS\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 160,\n        \"CGST\": 14.40,\n        \"SGST\": 14.40,\n        \"IGST\": 0,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Ceded - Surplus 160 | DR CGST 14.40 | DR SGST 14.40 | CR RI Payable 188.80 (intra-state)"
+                    }
+                },
+                {
+                    "name": "1.4 SCNR04 - Facultative (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"FACULTATIVE\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 160,\n        \"CGST\": 0,\n        \"SGST\": 0,\n        \"IGST\": 28.80,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Ceded - Fac 160 | DR IGST 28.80 | CR RI Payable 188.80 (inter-state)"
+                    }
+                },
+                {
+                    "name": "1.5 SCNR05 - Obligatory LT Upfront (2 rules)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"Y\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 2000,\n        \"CGST\": 180,\n        \"SGST\": 180,\n        \"IGST\": 0,\n        \"UTGST\": 0,\n        \"ADVANCEPREMIUMAMOUNT\": 1600\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1: DR Ceded-Obligatory 2000 | DR CGST 180 | DR SGST 180 | CR Payable 2360. Rule2: DR Premium Advance 1600 | CR Ceded-Obligatory 1600"
+                    }
+                },
+                {
+                    "name": "1.6 SCNR09 - Obligatory LT Non-Upfront",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"N\",\n        \"ISGSTEXEMPTED\": \"\",\n        \"CEDEDPREMIUMAMOUNT\": 400,\n        \"CGST\": 0,\n        \"SGST\": 0,\n        \"IGST\": 72,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Same as standard (single year): DR Ceded-Obligatory 400 | DR IGST 72 | CR Payable 472 (inter-state)"
+                    }
+                },
+                {
+                    "name": "1.7 SCNR13 - Obligatory Tax Exempted (RCM)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN01\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISGSTEXEMPTED\": \"Y\",\n        \"CEDEDPREMIUMAMOUNT\": 200,\n        \"CGST\": 0,\n        \"SGST\": 0,\n        \"IGST\": 36,\n        \"UTGST\": 0\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Ceded-Obligatory 200 | DR IGST 36 | CR Payable 236 | CR Reverse Charge Liability 36 (RCM inter-state)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. RI Commission Booking - RICBK (REIN02)",
+            "item": [
+                {
+                    "name": "2.1 SCNR01 - Obligatory (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"COMMISSIONAMOUNT\": 16\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Receivable 16 | CR RI Commission Income - Obligatory 16"
+                    }
+                },
+                {
+                    "name": "2.2 SCNR02 - Quota Share (Standard)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"QUOTASHARE\",\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"COMMISSIONAMOUNT\": 16\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Receivable 16 | CR RI Commission Income - Quota 16"
+                    }
+                },
+                {
+                    "name": "2.3 SCNR05 - Obligatory LT Upfront (2 rules)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"Y\",\n        \"COMMISSIONAMOUNT\": 600,\n        \"ADVANCECOMMISSIONAMOUNT\": 480\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1: DR RI Payable 600 | CR Commission Income-Obligatory 600. Rule2: DR Commission Income-Obligatory 480 | CR Commission Advance 480"
+                    }
+                },
+                {
+                    "name": "2.4 SCNR09 - Obligatory LT Non-Upfront",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN02\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"N\",\n        \"COMMISSIONAMOUNT\": 120\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR RI Payable 120 | CR Commission Income-Obligatory 120 (LT uses Payable DR instead of Receivable)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. RI Claim Intimation - RIINT (REIN03)",
+            "item": [
+                {
+                    "name": "3.1 SCNR01 - Direct Mapping (No dependency)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN03\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"CLAIMRESERVEAMOUNT\": 200\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Recoverable - Claim O/S B/S 200 | CR Reinsurance Recoverable - Claim O/S P/L 200"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. RI Claim Approval - RICLA (REIN04)",
+            "item": [
+                {
+                    "name": "4.1 SCNR01 - Obligatory (2 rules: Reverse O/S + Recovery)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"OBLIGATORY\",\n        \"CLAIMRESERVEAMOUNT\": 200,\n        \"CLAIMRECOVERYAMOUNT\": 200\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1 (Reverse O/S): DR Claim O/S P/L 200 | CR Claim O/S B/S 200. Rule2 (Recovery): DR RI Receivable 200 | CR Claim Recovery-Obligatory 200"
+                    }
+                },
+                {
+                    "name": "4.2 SCNR02 - Quota Share",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"QUOTASHARE\",\n        \"CLAIMRESERVEAMOUNT\": 200,\n        \"CLAIMRECOVERYAMOUNT\": 200\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1 (Reverse O/S): DR Claim O/S P/L 200 | CR Claim O/S B/S 200. Rule2 (Recovery): DR RI Receivable 200 | CR Claim Recovery-Quota 200"
+                    }
+                },
+                {
+                    "name": "4.3 SCNR03 - Surplus",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"SURPLUS\",\n        \"CLAIMRESERVEAMOUNT\": 200,\n        \"CLAIMRECOVERYAMOUNT\": 200\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1 (Reverse O/S): DR Claim O/S P/L 200 | CR Claim O/S B/S 200. Rule2 (Recovery): DR RI Receivable 200 | CR Claim Recovery-Surplus 200"
+                    }
+                },
+                {
+                    "name": "4.4 SCNR04 - Facultative",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN04\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"TREATYTYPE\": \"FACULTATIVE\",\n        \"CLAIMRESERVEAMOUNT\": 200,\n        \"CLAIMRECOVERYAMOUNT\": 200\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "Rule1 (Reverse O/S): DR Claim O/S P/L 200 | CR Claim O/S B/S 200. Rule2 (Recovery): DR RI Receivable 200 | CR Claim Recovery-Fac 200"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. RI Claim Estimated Loss Update - RICLU (REIN05)",
+            "item": [
+                {
+                    "name": "5.1 SCNR01 - Reserve Increase (200 to 250)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN05\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"INCREASE\",\n        \"CLAIMRESERVECHANGEAMOUNT\": 50\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Recoverable - Claim O/S B/S 50 | CR Reinsurance Recoverable - Claim O/S P/L 50"
+                    }
+                },
+                {
+                    "name": "5.2 SCNR02 - Reserve Decrease (200 to 150)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN05\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"claimid\": \"{{claimid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"RESERVECHANGE\": \"DECREASE\",\n        \"CLAIMRESERVECHANGEAMOUNT\": 50\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR Reinsurance Recoverable - Claim O/S P/L 50 | CR Reinsurance Recoverable - Claim O/S B/S 50"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. RI Proportional Settlement - RIPST (REIN08)",
+            "item": [
+                {
+                    "name": "6.1 SCNR01 - Standard Settlement",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN08\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISWITHHELD\": \"\",\n        \"SETTLEMENTPAYABLEAMOUNT\": 144,\n        \"SETTLEMENTRECEIVABLEAMOUNT\": 120,\n        \"SETTLEMENTBANKAMOUNT\": 24\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR RI Payable 144 | CR RI Receivable 120 | CR Bank 24"
+                    }
+                },
+                {
+                    "name": "6.2 SCNR02 - LT Upfront Settlement",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN08\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"Y\",\n        \"ISWITHHELD\": \"\",\n        \"SETTLEMENTPAYABLEAMOUNT\": 1760,\n        \"SETTLEMENTBANKAMOUNT\": 1760\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR RI Payable 1760 | CR Bank 1760"
+                    }
+                },
+                {
+                    "name": "6.3 SCNR03 - LT Non-Upfront Settlement",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN08\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"ISLONGTERMPOLICY\": \"Y\",\n        \"ISUPFRONTPAYMENT\": \"N\",\n        \"ISWITHHELD\": \"\",\n        \"SETTLEMENTPAYABLEAMOUNT\": 352,\n        \"SETTLEMENTRECEIVABLEAMOUNT\": 120,\n        \"SETTLEMENTBANKAMOUNT\": 232\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR RI Payable 352 | CR RI Receivable 120 | CR Bank 232"
+                    }
+                },
+                {
+                    "name": "6.4 SCNR04 - Withheld (Foreign Reinsurer IRDAI)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            { "key": "RegCode", "value": "{{regcode}}" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"transactioncode\": \"REIN08\",\n    \"companycode\": \"{{companycode}}\",\n    \"currencycode\": \"{{currencycode}}\",\n    \"referenceid\": {\"treatyid\": \"{{treatyid}}\", \"policyid\": \"{{policyid}}\"},\n    \"param\": {\n        \"ISLONGTERMPOLICY\": \"N\",\n        \"ISUPFRONTPAYMENT\": \"\",\n        \"ISWITHHELD\": \"Y\",\n        \"SETTLEMENTPAYABLEAMOUNT\": 280,\n        \"SETTLEMENTBANKAMOUNT\": 140,\n        \"WITHHELDAMOUNT\": 140\n    }\n}"
+                        },
+                        "url": "{{baseUrl}}/pastransaction/api/PostAccountingEntries",
+                        "description": "DR RI Payable 280 | CR Bank 140 | CR Withheld Premium Deposit 140"
+                    }
+                }
+            ]
+        }
+    ]
+}
